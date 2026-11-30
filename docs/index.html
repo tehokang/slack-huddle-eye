@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huddle Eye</title>
+<meta name="description" content="A macOS menu bar app that shows how long each person has spoken, on top of your Slack huddle window.">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{
+  --bg:#ffffff; --surface:#f5f6f8; --text:#16181d; --muted:#515a68; --line:#dfe2e8;
+  --accent:#0b6b5d; --accent-text:#ffffff; --code-bg:#eef0f3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1218; --surface:#171b23; --text:#eceef2; --muted:#a3acba; --line:#2a303b;
+    --accent:#5fd3bd; --accent-text:#06231d; --code-bg:#1d222c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --surface:#171b23; --text:#eceef2; --muted:#a3acba; --line:#2a303b;
+  --accent:#5fd3bd; --accent-text:#06231d; --code-bg:#1d222c;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+.brand{font-weight:700;letter-spacing:.2px}
+.tools{display:flex;align-items:center;gap:8px}
+.lang button{font:inherit;font-size:14px;padding:4px 10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.lang button:first-child{border-radius:6px 0 0 6px}
+.lang button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.lang button[aria-pressed="true"]{background:var(--surface);color:var(--text);font-weight:600}
+.gh{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;color:var(--text)}
+.hero{padding:64px 0 40px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.15;margin:0 0 16px}
+.lead{font-size:clamp(17px,2.4vw,20px);color:var(--muted);margin:0 0 28px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-text)}
+.btn.ghost{color:var(--accent)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+h2{font-size:24px;margin:0 0 16px}
+ul.feat{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+ul.feat li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.diagram{margin:0}
+.diagram svg{display:block;width:100%;height:auto;border-radius:12px}
+.diagram figcaption{color:var(--muted);font-size:14px;margin-top:10px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:8px 0 16px;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+ol.steps{padding-left:22px;margin:0}
+ol.steps li{margin:6px 0}
+h3{font-size:17px;margin:20px 0 4px}
+.small{font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14px}
+footer p{margin:6px 0}
+[lang-block]{display:none}
+html[lang="en"] [lang-block="en"],html[lang="ko"] [lang-block="ko"]{display:block}
+html[lang="en"] [lang-inline="en"],html[lang="ko"] [lang-inline="ko"]{display:inline}
+[lang-inline]{display:none}
+@media (max-width:520px){
+  .hero{padding:40px 0 28px}
+  .gh{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="brand">Huddle Eye</span>
+    <div class="tools">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-set="en" aria-pressed="true">EN</button>
+        <button type="button" data-set="ko" aria-pressed="false">한국어</button>
+      </div>
+      <a class="gh" href="https://github.com/tehokang/slack-huddle-eye">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Huddle Eye</h1>
+    <div lang-block="en">
+      <p class="lead">A macOS menu bar app that shows how long each person has spoken, on top of your Slack huddle window.</p>
+    </div>
+    <div lang-block="ko">
+      <p class="lead">슬랙 허들 창 위에 사람별 발언 시간을 보여 주는 macOS 메뉴 막대 앱입니다.</p>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="#install"><span lang-inline="en">Install</span><span lang-inline="ko">설치하기</span></a>
+      <a class="btn ghost" href="https://github.com/tehokang/slack-huddle-eye"><span lang-inline="en">View on GitHub</span><span lang-inline="ko">GitHub에서 보기</span></a>
+    </div>
+    <p class="note"><span lang-inline="en">macOS 13 or later · Version 0.1.0 · MIT license</span><span lang-inline="ko">macOS 13 이상 · 버전 0.1.0 · MIT 라이선스</span></p>
+  </div>
+
+  <section>
+    <h2><span lang-inline="en">Features</span><span lang-inline="ko">기능</span></h2>
+    <div lang-block="en">
+      <ul class="feat">
+        <li>Shows a HUD above the huddle window and hides it when the huddle ends.</li>
+        <li>Detects who is speaking and adds up time per person.</li>
+        <li>Yellow at 75% of the limit, red when it is passed.</li>
+        <li>Ignores very short sounds, so a cough does not count.</li>
+        <li>Optional meeting timer, speaking share bars, and a flash or sound on overrun.</li>
+        <li>Copies a text summary to the clipboard.</li>
+        <li>Tries to hide the HUD from screen sharing.</li>
+        <li>English and Korean UI, following your system language.</li>
+      </ul>
+    </div>
+    <div lang-block="ko">
+      <ul class="feat">
+        <li>허들 창 위에 HUD를 띄우고, 허들이 끝나면 숨깁니다.</li>
+        <li>지금 말하는 사람을 알아내 사람별 시간을 더합니다.</li>
+        <li>제한 시간의 75%부터 노랑, 넘으면 빨강입니다.</li>
+        <li>아주 짧은 소리는 무시해서 기침은 세지 않습니다.</li>
+        <li>선택 기능: 회의 시계, 발언 비율 막대, 초과 시 깜빡임·소리.</li>
+        <li>요약을 글로 클립보드에 복사합니다.</li>
+        <li>화면 공유에서 HUD를 숨기도록 시도합니다.</li>
+        <li>화면 언어는 한국어와 영어이며 시스템 언어를 따릅니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span lang-inline="en">How it works</span><span lang-inline="ko">동작 원리</span></h2>
+    <figure class="diagram">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 430" role="img" aria-labelledby="t d" focusable="false">
+  <title id="t">Huddle Eye architecture</title>
+  <desc id="d">The Slack huddle window is read through the macOS Accessibility API. Huddle Eye works out who is speaking, counts time per person, and shows it in a HUD window. The menu bar and settings feed the time counter and the HUD. All of this runs on the Mac with no network traffic.</desc>
+  <style>
+    text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+    .ttl{font-size:16px;font-weight:600;fill:#f1f5f9}
+    .sub{font-size:12.5px;fill:#cbd5e1}
+    .lbl{font-size:12.5px;fill:#e2e8f0}
+    .zone{font-size:14px;font-weight:600;fill:#6ee7b7}
+  </style>
+  <defs>
+    <marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L10 4 L0 8 Z" fill="#e2e8f0"/>
+    </marker>
+    <marker id="ahd" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L10 4 L0 8 Z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="1130" height="430" rx="14" fill="#0f172a"/>
+
+  <!-- On-device boundary -->
+  <rect x="290" y="80" width="810" height="310" rx="12" fill="#052e2b" fill-opacity="0.55" stroke="#34d399" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text class="zone" x="312" y="108">Your Mac only · all calculation on-device · no network</text>
+
+  <!-- Flow arrows -->
+  <path d="M160 188 H320" stroke="#e2e8f0" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+  <path d="M490 188 H610" stroke="#e2e8f0" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+  <path d="M780 188 H900" stroke="#e2e8f0" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+  <!-- Menu feeds -->
+  <path d="M695 300 V228" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#ahd)"/>
+  <path d="M780 335 H985 V228" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#ahd)"/>
+
+  <!-- Arrow labels -->
+  <text class="lbl" x="226" y="176" text-anchor="middle">Accessibility API</text>
+  <text class="lbl" x="550" y="176" text-anchor="middle">who is talking</text>
+  <text class="lbl" x="840" y="176" text-anchor="middle">time per person</text>
+  <text class="lbl" x="707" y="268">limit, reset</text>
+  <text class="lbl" x="882" y="326" text-anchor="middle">options</text>
+
+  <!-- Nodes -->
+  <rect x="20" y="150" width="140" height="76" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="ttl" x="90" y="184" text-anchor="middle">Slack Huddle</text>
+  <text class="sub" x="90" y="206" text-anchor="middle">app window</text>
+
+  <rect x="320" y="150" width="170" height="76" rx="10" fill="#134e4a" stroke="#5eead4" stroke-width="1.5"/>
+  <text class="ttl" x="405" y="184" text-anchor="middle">Read Huddle</text>
+  <text class="sub" x="405" y="206" text-anchor="middle">who is speaking</text>
+
+  <rect x="610" y="150" width="170" height="76" rx="10" fill="#134e4a" stroke="#5eead4" stroke-width="1.5"/>
+  <text class="ttl" x="695" y="184" text-anchor="middle">Count Time</text>
+  <text class="sub" x="695" y="206" text-anchor="middle">totals per person</text>
+
+  <rect x="900" y="150" width="170" height="76" rx="10" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+  <text class="ttl" x="985" y="184" text-anchor="middle">HUD Window</text>
+  <text class="sub" x="985" y="206" text-anchor="middle">over the huddle</text>
+
+  <rect x="610" y="300" width="170" height="70" rx="10" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+  <text class="ttl" x="695" y="331" text-anchor="middle">Menu Bar</text>
+  <text class="sub" x="695" y="352" text-anchor="middle">settings, reset</text>
+</svg>
+
+      <figcaption>
+        <span lang-inline="en">Slack is read through the macOS Accessibility API. Everything is calculated on your Mac. Nothing is saved or sent.</span>
+        <span lang-inline="ko">슬랙은 macOS 접근성 API로 읽습니다. 모든 계산은 내 맥 안에서 하며, 저장하거나 보내지 않습니다.</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="install">
+    <h2><span lang-inline="en">Install</span><span lang-inline="ko">설치</span></h2>
+    <h3>Homebrew</h3>
+    <pre><code>brew install --cask tehokang/tap/huddle-eye</code></pre>
+    <h3>GitHub Releases</h3>
+    <div lang-block="en">
+      <p>Download <code>HuddleEye-0.1.0.zip</code> from <a href="https://github.com/tehokang/slack-huddle-eye/releases">Releases</a>, unzip it, and move <code>Huddle Eye.app</code> to <code>/Applications</code>.</p>
+      <h3>First run</h3>
+      <ol class="steps">
+        <li>Open Huddle Eye. A menu bar icon appears.</li>
+        <li>Open <strong>System Settings &gt; Privacy &amp; Security &gt; Accessibility</strong> and turn on Huddle Eye.</li>
+        <li>Start a Slack huddle. The HUD appears above it.</li>
+      </ol>
+      <p class="small">The Accessibility permission is needed to read the huddle window.</p>
+    </div>
+    <div lang-block="ko">
+      <p><a href="https://github.com/tehokang/slack-huddle-eye/releases">Releases</a>에서 <code>HuddleEye-0.1.0.zip</code>을 내려받아 압축을 풀고, <code>Huddle Eye.app</code>을 <code>/Applications</code>로 옮깁니다.</p>
+      <h3>처음 실행</h3>
+      <ol class="steps">
+        <li>Huddle Eye를 엽니다. 메뉴 막대에 아이콘이 생깁니다.</li>
+        <li><strong>시스템 설정 &gt; 개인정보 보호 및 보안 &gt; 손쉬운 사용</strong>에서 Huddle Eye를 켭니다.</li>
+        <li>슬랙 허들을 시작합니다. 그 위에 HUD가 나타납니다.</li>
+      </ol>
+      <p class="small">허들 창을 읽으려면 손쉬운 사용 권한이 필요합니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div lang-block="en">
+      <p>Not an official Slack product. Not affiliated with Slack Technologies (Salesforce). Slack is a trademark of its owner. A Slack update may stop it from working.</p>
+      <p>Speaking time is calculated on your Mac only. It is not saved or sent.</p>
+    </div>
+    <div lang-block="ko">
+      <p>Slack의 공식 제품이 아니며 Slack Technologies(Salesforce)와 관계가 없습니다. Slack은 해당 회사의 상표입니다. 슬랙 업데이트로 동작하지 않을 수 있습니다.</p>
+      <p>발언 시간은 내 맥 안에서만 계산하며 저장하거나 보내지 않습니다.</p>
+    </div>
+    <p>MIT © 2026 Teho Kang · <a href="https://github.com/tehokang/slack-huddle-eye">GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll(".lang button");
+  function set(lang, save) {
+    root.setAttribute("lang", lang);
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", String(buttons[i].getAttribute("data-set") === lang));
+    }
+    document.title = "Huddle Eye";
+    if (save) { try { localStorage.setItem("huddle-eye-lang", lang); } catch (e) {} }
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("huddle-eye-lang"); } catch (e) {}
+  var nav = (navigator.language || "en").toLowerCase();
+  set(saved === "ko" || saved === "en" ? saved : (nav.indexOf("ko") === 0 ? "ko" : "en"), false);
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", function () { set(this.getAttribute("data-set"), true); });
+  }
+})();
+</script>
+</body>
+</html>

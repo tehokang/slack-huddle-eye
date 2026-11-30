@@ -1,0 +1,173 @@
+import AppKit
+import HuddleEyeCore
+import ServiceManagement
+import SwiftUI
+
+struct SettingsView: View {
+  @ObservedObject var store: SettingsStore
+  @State private var loginStatus = LoginItem.status
+  @State private var loginError = false
+
+  private typealias CoreSettings = HuddleEyeCore.Settings
+
+  var body: some View {
+    Form {
+      Section(Strings.text(.sectionTime)) {
+        LabeledContent(Strings.text(.limit)) {
+          HStack(spacing: 4) {
+            numberField(limitMinutes, range: 0...60)
+            Text(Strings.text(.minutesUnit))
+            numberField(limitSeconds, range: 0...59)
+            Text(Strings.text(.secondsUnit))
+          }
+        }
+        LabeledContent(Strings.text(.meetingGoal)) {
+          HStack(spacing: 4) {
+            if let goal = store.settings.meetingGoal {
+              numberField(goalMinutes(goal), range: 1...180)
+              Text(Strings.text(.minutesUnit))
+            } else {
+              Text(Strings.text(.off)).foregroundStyle(.secondary)
+            }
+            Toggle("", isOn: goalEnabled).labelsHidden().toggleStyle(.switch).controlSize(.small)
+          }
+        }
+        Picker(Strings.text(.minSpeech), selection: $store.settings.minSpeech) {
+          ForEach(CoreSettings.minSpeechChoices, id: \.self) { value in
+            Text(minSpeechLabel(value)).tag(value)
+          }
+        }
+      }
+
+      Section(Strings.text(.sectionDisplay)) {
+        Picker(Strings.text(.listMode), selection: $store.settings.listMode) {
+          Text(Strings.text(.listAll)).tag(ListMode.all)
+          Text(Strings.text(.listSpokenOnly)).tag(ListMode.spokenOnly)
+          Text(Strings.text(.listCurrentOnly)).tag(ListMode.currentOnly)
+        }
+        Toggle(Strings.text(.showShare), isOn: $store.settings.showShare)
+        VStack(alignment: .leading, spacing: 2) {
+          Toggle(Strings.text(.hideFromCapture), isOn: $store.settings.hideFromCapture)
+          Text(Strings.text(.hideFromCaptureHint)).font(.caption).foregroundStyle(.secondary)
+        }
+      }
+
+      Section(Strings.text(.sectionAlerts)) {
+        Toggle(Strings.text(.alertFlash), isOn: $store.settings.alertFlash)
+        Toggle(Strings.text(.alertSound), isOn: $store.settings.alertSound)
+      }
+
+      Section(Strings.text(.sectionGeneral)) {
+        VStack(alignment: .leading, spacing: 2) {
+          Toggle(Strings.text(.launchAtLogin), isOn: launchAtLogin)
+            .disabled(!LoginItem.isAvailable)
+          if let note = loginNote {
+            Text(note).font(.caption).foregroundStyle(.secondary)
+          }
+        }
+      }
+    }
+    .formStyle(.grouped)
+    .frame(width: 440)
+    .fixedSize(horizontal: false, vertical: true)
+    .onAppear { loginStatus = LoginItem.status }
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+      loginStatus = LoginItem.status
+    }
+  }
+
+  // MARK: - 값 묶기
+
+  private func numberField(_ value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+    HStack(spacing: 2) {
+      TextField("", value: value, format: .number)
+        .labelsHidden()
+        .multilineTextAlignment(.trailing)
+        .frame(width: 44)
+      Stepper("", value: value, in: range).labelsHidden()
+    }
+  }
+
+  private var limitMinutes: Binding<Int> {
+    Binding(
+      get: { Int(store.settings.limit) / 60 },
+      set: { setLimit(minutes: $0, seconds: Int(store.settings.limit) % 60) }
+    )
+  }
+
+  private var limitSeconds: Binding<Int> {
+    Binding(
+      get: { Int(store.settings.limit) % 60 },
+      set: { setLimit(minutes: Int(store.settings.limit) / 60, seconds: $0) }
+    )
+  }
+
+  private func setLimit(minutes: Int, seconds: Int) {
+    let range = CoreSettings.limitRange
+    let total = TimeInterval(max(0, minutes) * 60 + min(max(0, seconds), 59))
+    store.settings.limit = min(max(total, range.lowerBound), range.upperBound)
+  }
+
+  private var goalEnabled: Binding<Bool> {
+    Binding(
+      get: { store.settings.meetingGoal != nil },
+      set: { store.settings.meetingGoal = $0 ? CoreSettings().meetingGoal : nil }
+    )
+  }
+
+  private func goalMinutes(_ goal: TimeInterval) -> Binding<Int> {
+    Binding(
+      get: { Int(goal) / 60 },
+      set: {
+        let range = CoreSettings.meetingGoalRange
+        store.settings.meetingGoal = min(max(TimeInterval($0 * 60), range.lowerBound), range.upperBound)
+      }
+    )
+  }
+
+  private func minSpeechLabel(_ value: TimeInterval) -> String {
+    value == 0 ? Strings.text(.off) : Strings.text(.secondsValue, value.formatted(.number.precision(.fractionLength(0...1))))
+  }
+
+  private var launchAtLogin: Binding<Bool> {
+    Binding(
+      get: { loginStatus == .enabled || loginStatus == .requiresApproval },
+      set: { enabled in
+        do {
+          try LoginItem.setEnabled(enabled)
+          loginError = false
+        } catch {
+          loginError = true
+        }
+        loginStatus = LoginItem.status
+      }
+    )
+  }
+
+  private var loginNote: String? {
+    if !LoginItem.isAvailable { return Strings.text(.launchUnavailable) }
+    if loginError { return Strings.text(.launchFailed) }
+    if loginStatus == .requiresApproval { return Strings.text(.launchNeedsApproval) }
+    return nil
+  }
+}
+
+/// 설정 창. 닫아도 없애지 않고 다시 연다.
+final class SettingsWindowController {
+  private let window: NSWindow
+
+  init(store: SettingsStore) {
+    let hosting = NSHostingController(rootView: SettingsView(store: store))
+    hosting.sizingOptions = .preferredContentSize
+    window = NSWindow(contentViewController: hosting)
+    window.title = Strings.text(.settingsTitle)
+    window.styleMask = [.titled, .closable]
+    window.isReleasedWhenClosed = false
+  }
+
+  func show() {
+    if !window.isVisible { window.center() }
+    NSApp.activate(ignoringOtherApps: true)
+    window.makeKeyAndOrderFront(nil)
+  }
+}

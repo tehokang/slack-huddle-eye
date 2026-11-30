@@ -1,0 +1,209 @@
+import CoreGraphics
+import Foundation
+
+/// HUD 한 줄에 그릴 값.
+public struct SpeakerTime: Equatable {
+  public let id: String
+  public let name: String
+  public let seconds: TimeInterval
+  public let isSpeaking: Bool
+  /// 전체 발언 시간 합에 대한 이 사람의 몫(0~1).
+  public let share: Double
+
+  public init(id: String, name: String, seconds: TimeInterval, isSpeaking: Bool, share: Double) {
+    self.id = id
+    self.name = name
+    self.seconds = seconds
+    self.isSpeaking = isSpeaking
+    self.share = share
+  }
+}
+
+public enum LimitState: Equatable {
+  case normal
+  case warning
+  case over
+
+  /// 제한의 75%부터 경고, 제한을 넘으면 초과.
+  public static func evaluate(seconds: TimeInterval, limit: TimeInterval) -> LimitState {
+    if seconds > limit { return .over }
+    if seconds >= limit * SpeakerTimeTracker.warningRatio { return .warning }
+    return .normal
+  }
+}
+
+public enum TrackerStatus: Equatable {
+  /// 허들이 없다. HUD를 숨긴다.
+  case idle
+  case noPermission
+  case unreadable
+  case active
+}
+
+/// 스냅샷을 받아 사람별 누적 발언 시간을 쌓는다. 시스템 호출이 없는 순수 계산이다.
+public struct SpeakerTimeTracker {
+  /// 읽기 간격이 이 값을 넘으면(잠자기 등) 그 구간은 더하지 않는다.
+  public static let maxGap: TimeInterval = 1.0
+  /// 허들이 안 보이거나 타일을 못 읽는 상태가 이만큼 이어져야 상태를 바꾼다.
+  public static let settleDelay: TimeInterval = 2.0
+  public static let warningRatio = 0.75
+
+  public var limit: TimeInterval
+  /// 발언 표시가 이만큼 이어져야 발언으로 인정한다. 0이면 바로 인정한다.
+  public var minSpeech: TimeInterval
+  public private(set) var status: TrackerStatus = .idle
+  /// 맨 윗줄에 둘 사람. 지금 말하는 사람이고, 아무도 말하지 않으면 마지막 발언자다.
+  public private(set) var headlineID: String?
+  public private(set) var windowFrame: CGRect?
+  /// 허들이 active인 동안의 경과 시간.
+  public private(set) var meetingSeconds: TimeInterval = 0
+
+  private var seconds: [String: TimeInterval] = [:]
+  private var names: [String: String] = [:]
+  private var roster: [String] = []
+  private var spokenOrder: [String] = []
+  /// 발언으로 인정된 사람. 인정 전에는 pending에 보류 시간을 쌓는다.
+  private var speaking: Set<String> = []
+  private var pending: [String: TimeInterval] = [:]
+  private var alerted: Set<String> = []
+  private var lastTick: TimeInterval?
+  private var noHuddleSince: TimeInterval?
+  private var unreadableSince: TimeInterval?
+  private var huddleEnded = false
+
+  public init(limit: TimeInterval = 120, minSpeech: TimeInterval = 0) {
+    self.limit = limit
+    self.minSpeech = minSpeech
+  }
+
+  public var totalSpeechSeconds: TimeInterval {
+    seconds.values.reduce(0, +)
+  }
+
+  /// 처음 말한 순서대로, 아직 말하지 않은 사람은 뒤에 둔다.
+  public var rows: [SpeakerTime] {
+    let total = totalSpeechSeconds
+    let ordered = spokenOrder + roster.filter { !spokenOrder.contains($0) }
+    return ordered.map {
+      let spoken = seconds[$0] ?? 0
+      return SpeakerTime(
+        id: $0, name: names[$0] ?? $0, seconds: spoken, isSpeaking: speaking.contains($0),
+        share: total > 0 ? spoken / total : 0
+      )
+    }
+  }
+
+  /// 이번 읽기에서 제한을 처음 넘은 사람의 ID를 돌려준다.
+  @discardableResult
+  public mutating func ingest(_ snapshot: HuddleSnapshot, at now: TimeInterval) -> Set<String> {
+    switch snapshot {
+    case let .active(participants, speakingIDs, frame):
+      return ingestActive(participants: participants, speakingIDs: speakingIDs, frame: frame, now: now)
+    case .noHuddle:
+      stopClock()
+      unreadableSince = nil
+      let since = noHuddleSince ?? now
+      noHuddleSince = since
+      if status != .active || now - since >= Self.settleDelay {
+        status = .idle
+        windowFrame = nil
+        huddleEnded = true
+      }
+    case .unreadable:
+      stopClock()
+      noHuddleSince = nil
+      let since = unreadableSince ?? now
+      unreadableSince = since
+      if status != .active || now - since >= Self.settleDelay {
+        status = .unreadable
+      }
+    case .noPermission:
+      stopClock()
+      noHuddleSince = nil
+      unreadableSince = nil
+      status = .noPermission
+    }
+    return []
+  }
+
+  /// 모든 기록을 지운다. 허들 중이면 다음 읽기에서 참가자 목록이 다시 채워진다.
+  public mutating func reset() {
+    seconds = [:]
+    names = [:]
+    roster = []
+    spokenOrder = []
+    speaking = []
+    pending = [:]
+    alerted = []
+    headlineID = nil
+    lastTick = nil
+    meetingSeconds = 0
+  }
+
+  private mutating func ingestActive(
+    participants: [Participant], speakingIDs: Set<String>, frame: CGRect, now: TimeInterval
+  ) -> Set<String> {
+    if huddleEnded {
+      reset()
+      huddleEnded = false
+    }
+    noHuddleSince = nil
+    unreadableSince = nil
+    status = .active
+    windowFrame = frame
+
+    for participant in participants {
+      names[participant.id] = participant.name
+      if !roster.contains(participant.id) { roster.append(participant.id) }
+    }
+    let marked = speakingIDs.filter { names[$0] != nil }
+
+    var delta: TimeInterval = 0
+    if let last = lastTick, now - last > 0, now - last <= Self.maxGap { delta = now - last }
+    meetingSeconds += delta
+
+    // 표시가 꺼진 사람은 보류분을 버리고, 다음 발언은 다시 보류부터 시작한다.
+    pending = pending.filter { marked.contains($0.key) }
+    var nowSpeaking = speaking.intersection(marked)
+    var gained: Set<String> = []
+    for id in marked {
+      if nowSpeaking.contains(id) {
+        if delta > 0 {
+          seconds[id, default: 0] += delta
+          gained.insert(id)
+        }
+        continue
+      }
+      let held = pending[id, default: 0] + delta
+      if held >= minSpeech {
+        pending[id] = nil
+        nowSpeaking.insert(id)
+        if held > 0 {
+          seconds[id, default: 0] += held
+          gained.insert(id)
+        }
+      } else {
+        pending[id] = held
+      }
+    }
+
+    let newlyOver = gained.filter { !alerted.contains($0) && (seconds[$0] ?? 0) > limit }
+    alerted.formUnion(newlyOver)
+
+    for id in roster where nowSpeaking.contains(id) && !spokenOrder.contains(id) {
+      spokenOrder.append(id)
+    }
+    speaking = nowSpeaking
+    if !nowSpeaking.contains(headlineID ?? ""), let next = spokenOrder.first(where: { nowSpeaking.contains($0) }) {
+      headlineID = next
+    }
+    lastTick = now
+    return newlyOver
+  }
+
+  private mutating func stopClock() {
+    lastTick = nil
+    speaking = []
+    pending = [:]
+  }
+}
