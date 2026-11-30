@@ -38,7 +38,14 @@ final class HuddleReader {
     if huddleRoot == nil { locateHuddle(in: app) }
     guard let root = huddleRoot, let window = huddleWindow else { return .noHuddle }
 
-    let tiles = readTiles(under: root)
+    var tiles = readTiles(under: root)
+    if tiles.participants.isEmpty {
+      // 공유 화면을 크게 보면 타일이 허들 영역 밖 옆 칸에 있다. 같은 창에서 격자를 찾아 읽는다.
+      var budget = 1000
+      if let grid = find(HuddleTileParser.gridClass, in: window, depth: 0, budget: &budget) {
+        tiles = readTiles(under: grid)
+      }
+    }
     guard !tiles.participants.isEmpty else {
       var budget = 500
       let expandedShare = find(HuddleTileParser.expandedShareClass, in: root, depth: 0, budget: &budget)

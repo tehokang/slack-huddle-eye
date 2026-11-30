@@ -30,7 +30,7 @@ brew install --cask tehokang/tap/huddle-eye
 
 **GitHub Releases**
 
-1. Download `HuddleEye-0.1.1.zip` from [Releases](https://github.com/tehokang/slack-huddle-eye/releases).
+1. Download `HuddleEye-0.1.2.zip` from [Releases](https://github.com/tehokang/slack-huddle-eye/releases).
 2. Unzip it and move `Huddle Eye.app` to `/Applications`.
 
 ## First run

@@ -30,7 +30,7 @@ brew install --cask tehokang/tap/huddle-eye
 
 **GitHub Releases에서 내려받기**
 
-1. [Releases](https://github.com/tehokang/slack-huddle-eye/releases)에서 `HuddleEye-0.1.1.zip`을 내려받습니다.
+1. [Releases](https://github.com/tehokang/slack-huddle-eye/releases)에서 `HuddleEye-0.1.2.zip`을 내려받습니다.
 2. 압축을 풀고 `Huddle Eye.app`을 `/Applications`로 옮깁니다.
 
 ## 처음 실행
