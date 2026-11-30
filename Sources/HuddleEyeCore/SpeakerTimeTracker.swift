@@ -49,10 +49,13 @@ public struct SpeakerTimeTracker {
   /// 허들이 안 보이거나 타일을 못 읽는 상태가 이만큼 이어져야 상태를 바꾼다.
   public static let settleDelay: TimeInterval = 2.0
   public static let warningRatio = 0.75
+  /// `resumeIfSoon`에서 이 시간 안에 돌아오면 이어서 센다.
+  public static let rejoinWindow: TimeInterval = 300
 
   public var limit: TimeInterval
   /// 발언 표시가 이만큼 이어져야 발언으로 인정한다. 0이면 바로 인정한다.
   public var minSpeech: TimeInterval
+  public var rejoinMode: RejoinMode
   public private(set) var status: TrackerStatus = .idle
   /// 맨 윗줄에 둘 사람. 지금 말하는 사람이고, 아무도 말하지 않으면 마지막 발언자다.
   public private(set) var headlineID: String?
@@ -69,13 +72,16 @@ public struct SpeakerTimeTracker {
   private var pending: [String: TimeInterval] = [:]
   private var alerted: Set<String> = []
   private var lastTick: TimeInterval?
+  /// 허들 창을 마지막으로 읽은 시각. 다시 들어왔을 때 얼마나 나가 있었는지 잰다.
+  private var lastSeenAt: TimeInterval?
   private var noHuddleSince: TimeInterval?
   private var unreadableSince: TimeInterval?
   private var huddleEnded = false
 
-  public init(limit: TimeInterval = 120, minSpeech: TimeInterval = 0) {
+  public init(limit: TimeInterval = 120, minSpeech: TimeInterval = 0, rejoinMode: RejoinMode = .alwaysReset) {
     self.limit = limit
     self.minSpeech = minSpeech
+    self.rejoinMode = rejoinMode
   }
 
   public var totalSpeechSeconds: TimeInterval {
@@ -107,7 +113,7 @@ public struct SpeakerTimeTracker {
     case let .active(participants, speakingIDs, frame):
       return ingestActive(participants: participants, speakingIDs: speakingIDs, frame: frame, now: now)
     case let .speakersHidden(frame):
-      beginReading(frame: frame)
+      beginReading(frame: frame, at: now)
       meetingSeconds += tick(at: now)
       speaking = []
       pending = [:]
@@ -150,13 +156,14 @@ public struct SpeakerTimeTracker {
     alerted = []
     headlineID = nil
     lastTick = nil
+    lastSeenAt = nil
     meetingSeconds = 0
   }
 
   private mutating func ingestActive(
     participants: [Participant], speakingIDs: Set<String>, frame: CGRect, now: TimeInterval
   ) -> Set<String> {
-    beginReading(frame: frame)
+    beginReading(frame: frame, at: now)
     status = .active
 
     for participant in participants {
@@ -206,10 +213,10 @@ public struct SpeakerTimeTracker {
     return newlyOver
   }
 
-  /// 허들 창을 읽은 읽기의 공통 처리. 끝난 허들 뒤의 첫 읽기면 기록을 지운다.
-  private mutating func beginReading(frame: CGRect) {
+  /// 허들 창을 읽은 읽기의 공통 처리. 끝난 허들 뒤의 첫 읽기면 설정에 따라 기록을 지우거나 잇는다.
+  private mutating func beginReading(frame: CGRect, at now: TimeInterval) {
     if huddleEnded {
-      reset()
+      resumeOrReset(at: now)
       huddleEnded = false
     }
     noHuddleSince = nil
@@ -217,9 +224,25 @@ public struct SpeakerTimeTracker {
     windowFrame = frame
   }
 
+  private mutating func resumeOrReset(at now: TimeInterval) {
+    switch rejoinMode {
+    case .alwaysReset:
+      reset()
+    case .alwaysResume:
+      break
+    case .resumeIfSoon:
+      guard let seen = lastSeenAt, now - seen <= Self.rejoinWindow else { return reset() }
+      // 회의는 이어졌으므로 나가 있던 시간도 회의 시간에 넣는다.
+      meetingSeconds += max(0, now - seen)
+    }
+  }
+
   /// 직전 읽기부터 흐른 시간. 간격이 너무 길면 0이다.
   private mutating func tick(at now: TimeInterval) -> TimeInterval {
-    defer { lastTick = now }
+    defer {
+      lastTick = now
+      lastSeenAt = now
+    }
     guard let last = lastTick, now - last > 0, now - last <= Self.maxGap else { return 0 }
     return now - last
   }

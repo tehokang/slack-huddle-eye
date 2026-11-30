@@ -12,7 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
   private let reader = HuddleReader()
   private let model = HUDModel()
   private let store = SettingsStore()
-  private lazy var tracker = SpeakerTimeTracker(limit: store.settings.limit, minSpeech: store.settings.minSpeech)
+  private lazy var tracker = SpeakerTimeTracker(
+    limit: store.settings.limit, minSpeech: store.settings.minSpeech, rejoinMode: store.settings.rejoinMode
+  )
   private var hud: HUDPanelController?
   private var settingsWindow: SettingsWindowController?
   private var statusItem: NSStatusItem?
@@ -49,7 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     timer.setEventHandler { [weak self] in
       guard let self else { return }
       let snapshot = self.reader.read()
-      let now = ProcessInfo.processInfo.systemUptime
+      // 잠자기 시간도 흐르는 시계를 쓴다. 덮개를 닫았다 연 뒤의 허들을 "곧 돌아온 것"으로 잘못 보지 않기 위해서다.
+      let now = TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000
       DispatchQueue.main.async { self.apply(snapshot, at: now) }
     }
     timer.resume()
@@ -84,6 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
   private func apply(_ settings: Settings) {
     tracker.limit = settings.limit
     tracker.minSpeech = settings.minSpeech
+    tracker.rejoinMode = settings.rejoinMode
     hud?.setHiddenFromCapture(settings.hideFromCapture)
     model.apply(tracker, settings: settings)
     hud?.update(visible: tracker.status != .idle, huddleFrame: tracker.windowFrame)

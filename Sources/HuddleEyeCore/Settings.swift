@@ -9,6 +9,15 @@ public enum ListMode: String, CaseIterable, Equatable {
   case currentOnly
 }
 
+/// 허들에서 나갔다가 다시 들어왔을 때 기록을 어떻게 할지.
+public enum RejoinMode: String, CaseIterable, Equatable {
+  /// 곧 돌아오면 이어서 세고, 늦으면 처음부터 센다.
+  case resumeIfSoon
+  case alwaysReset
+  /// 직접 초기화할 때까지 이어서 센다.
+  case alwaysResume
+}
+
 /// 사용자 설정. 저장은 앱 쪽이 하고, 여기서는 값과 허용 범위만 정한다.
 public struct Settings: Equatable {
   public static let limitRange: ClosedRange<TimeInterval> = 10...3600
@@ -20,6 +29,7 @@ public struct Settings: Equatable {
   /// nil이면 목표 없이 경과 시간만 보여 준다.
   public var meetingGoal: TimeInterval? = 900
   public var minSpeech: TimeInterval = 0.5
+  public var rejoinMode: RejoinMode = .resumeIfSoon
   public var listMode: ListMode = .all
   public var showShare = true
   public var alertFlash = true

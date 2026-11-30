@@ -8,6 +8,7 @@ final class SettingsStore: ObservableObject {
     /// 0이면 목표 없음.
     static let meetingGoal = "meetingGoalSeconds"
     static let minSpeech = "minSpeechSeconds"
+    static let rejoinMode = "rejoinMode"
     static let listMode = "listMode"
     static let showShare = "showShare"
     static let alertFlash = "alertFlash"
@@ -28,6 +29,7 @@ final class SettingsStore: ObservableObject {
     if let value = defaults.object(forKey: Key.limit) as? Double { loaded.limit = value }
     if let value = defaults.object(forKey: Key.meetingGoal) as? Double { loaded.meetingGoal = value > 0 ? value : nil }
     if let value = defaults.object(forKey: Key.minSpeech) as? Double { loaded.minSpeech = value }
+    if let raw = defaults.string(forKey: Key.rejoinMode), let mode = RejoinMode(rawValue: raw) { loaded.rejoinMode = mode }
     if let raw = defaults.string(forKey: Key.listMode), let mode = ListMode(rawValue: raw) { loaded.listMode = mode }
     if let value = defaults.object(forKey: Key.showShare) as? Bool { loaded.showShare = value }
     if let value = defaults.object(forKey: Key.alertFlash) as? Bool { loaded.alertFlash = value }
@@ -47,6 +49,7 @@ final class SettingsStore: ObservableObject {
     defaults.set(settings.limit, forKey: Key.limit)
     defaults.set(settings.meetingGoal ?? 0, forKey: Key.meetingGoal)
     defaults.set(settings.minSpeech, forKey: Key.minSpeech)
+    defaults.set(settings.rejoinMode.rawValue, forKey: Key.rejoinMode)
     defaults.set(settings.listMode.rawValue, forKey: Key.listMode)
     defaults.set(settings.showShare, forKey: Key.showShare)
     defaults.set(settings.alertFlash, forKey: Key.alertFlash)

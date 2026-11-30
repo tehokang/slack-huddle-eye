@@ -50,6 +50,14 @@ struct SettingsView: View {
             Toggle("", isOn: minSpeechEnabled).labelsHidden().toggleStyle(.switch).controlSize(.small)
           }
         }
+        VStack(alignment: .leading, spacing: 2) {
+          Picker(Strings.text(.rejoinMode), selection: $store.settings.rejoinMode) {
+            Text(Strings.text(.rejoinResumeIfSoon)).tag(RejoinMode.resumeIfSoon)
+            Text(Strings.text(.rejoinAlwaysReset)).tag(RejoinMode.alwaysReset)
+            Text(Strings.text(.rejoinAlwaysResume)).tag(RejoinMode.alwaysResume)
+          }
+          Text(Strings.text(.rejoinHint)).font(.caption).foregroundStyle(.secondary)
+        }
       }
 
       Section(Strings.text(.sectionDisplay)) {

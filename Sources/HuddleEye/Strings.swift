@@ -16,6 +16,7 @@ enum Strings {
     // 설정 창
     case settingsTitle, sectionTime, limit, minutesUnit, secondsUnit, meetingGoal, off
     case minSpeech
+    case rejoinMode, rejoinResumeIfSoon, rejoinAlwaysReset, rejoinAlwaysResume, rejoinHint
     case sectionDisplay, listMode, listAll, listSpokenOnly, listCurrentOnly, showShare
     case hideFromCapture, hideFromCaptureHint
     case sectionAlerts, alertFlash, alertSound
@@ -68,6 +69,12 @@ enum Strings {
     case .meetingGoal: return ("회의 목표 시간", "Meeting goal")
     case .off: return ("끔", "Off")
     case .minSpeech: return ("짧은 소리 무시", "Ignore short sounds")
+    case .rejoinMode: return ("허들에 다시 들어오면", "When you rejoin a huddle")
+    case .rejoinResumeIfSoon: return ("5분 안이면 이어서", "Continue if within 5 min")
+    case .rejoinAlwaysReset: return ("항상 처음부터", "Always start over")
+    case .rejoinAlwaysResume: return ("항상 이어서", "Always continue")
+    case .rejoinHint:
+      return ("나가 있는 동안의 발언은 셀 수 없어요.", "Talk while you are away can't be counted.")
     case .sectionDisplay: return ("표시", "Display")
     case .listMode: return ("목록 표시", "List shows")
     case .listAll: return ("전체", "Everyone")
