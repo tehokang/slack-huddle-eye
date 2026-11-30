@@ -20,6 +20,8 @@ public enum HuddleSnapshot: Equatable {
   case noHuddle
   /// 허들 창은 있는데 참가자 타일을 하나도 찾지 못했다.
   case unreadable
+  /// 허들 창은 있는데 공유 화면을 크게 보는 중이라 슬랙이 참가자 타일을 그리지 않는다.
+  case speakersHidden(windowFrame: CGRect)
   /// windowFrame은 접근성 좌표(주 화면 왼쪽 위가 원점)다.
   case active(participants: [Participant], speakingIDs: Set<String>, windowFrame: CGRect)
 }

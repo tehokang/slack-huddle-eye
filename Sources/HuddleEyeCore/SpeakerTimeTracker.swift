@@ -37,6 +37,8 @@ public enum TrackerStatus: Equatable {
   case idle
   case noPermission
   case unreadable
+  /// 허들은 이어지지만 지금 보기에서는 발언자가 보이지 않는다. 기록은 그대로 두고 발언 시간만 멈춘다.
+  case speakersHidden
   case active
 }
 
@@ -55,7 +57,7 @@ public struct SpeakerTimeTracker {
   /// 맨 윗줄에 둘 사람. 지금 말하는 사람이고, 아무도 말하지 않으면 마지막 발언자다.
   public private(set) var headlineID: String?
   public private(set) var windowFrame: CGRect?
-  /// 허들이 active인 동안의 경과 시간.
+  /// 허들을 읽고 있는 동안의 경과 시간. 발언자가 숨겨진 보기에서도 흐른다.
   public private(set) var meetingSeconds: TimeInterval = 0
 
   private var seconds: [String: TimeInterval] = [:]
@@ -80,6 +82,11 @@ public struct SpeakerTimeTracker {
     seconds.values.reduce(0, +)
   }
 
+  /// 허들 창을 읽고 있는 상태. 여기서 벗어날 때는 잠깐의 읽기 실패에 흔들리지 않게 기다린다.
+  private var isReadingHuddle: Bool {
+    status == .active || status == .speakersHidden
+  }
+
   /// 처음 말한 순서대로, 아직 말하지 않은 사람은 뒤에 둔다.
   public var rows: [SpeakerTime] {
     let total = totalSpeechSeconds
@@ -99,12 +106,18 @@ public struct SpeakerTimeTracker {
     switch snapshot {
     case let .active(participants, speakingIDs, frame):
       return ingestActive(participants: participants, speakingIDs: speakingIDs, frame: frame, now: now)
+    case let .speakersHidden(frame):
+      beginReading(frame: frame)
+      meetingSeconds += tick(at: now)
+      speaking = []
+      pending = [:]
+      status = .speakersHidden
     case .noHuddle:
       stopClock()
       unreadableSince = nil
       let since = noHuddleSince ?? now
       noHuddleSince = since
-      if status != .active || now - since >= Self.settleDelay {
+      if !isReadingHuddle || now - since >= Self.settleDelay {
         status = .idle
         windowFrame = nil
         huddleEnded = true
@@ -114,7 +127,7 @@ public struct SpeakerTimeTracker {
       noHuddleSince = nil
       let since = unreadableSince ?? now
       unreadableSince = since
-      if status != .active || now - since >= Self.settleDelay {
+      if !isReadingHuddle || now - since >= Self.settleDelay {
         status = .unreadable
       }
     case .noPermission:
@@ -143,14 +156,8 @@ public struct SpeakerTimeTracker {
   private mutating func ingestActive(
     participants: [Participant], speakingIDs: Set<String>, frame: CGRect, now: TimeInterval
   ) -> Set<String> {
-    if huddleEnded {
-      reset()
-      huddleEnded = false
-    }
-    noHuddleSince = nil
-    unreadableSince = nil
+    beginReading(frame: frame)
     status = .active
-    windowFrame = frame
 
     for participant in participants {
       names[participant.id] = participant.name
@@ -158,8 +165,7 @@ public struct SpeakerTimeTracker {
     }
     let marked = speakingIDs.filter { names[$0] != nil }
 
-    var delta: TimeInterval = 0
-    if let last = lastTick, now - last > 0, now - last <= Self.maxGap { delta = now - last }
+    let delta = tick(at: now)
     meetingSeconds += delta
 
     // 표시가 꺼진 사람은 보류분을 버리고, 다음 발언은 다시 보류부터 시작한다.
@@ -197,8 +203,25 @@ public struct SpeakerTimeTracker {
     if !nowSpeaking.contains(headlineID ?? ""), let next = spokenOrder.first(where: { nowSpeaking.contains($0) }) {
       headlineID = next
     }
-    lastTick = now
     return newlyOver
+  }
+
+  /// 허들 창을 읽은 읽기의 공통 처리. 끝난 허들 뒤의 첫 읽기면 기록을 지운다.
+  private mutating func beginReading(frame: CGRect) {
+    if huddleEnded {
+      reset()
+      huddleEnded = false
+    }
+    noHuddleSince = nil
+    unreadableSince = nil
+    windowFrame = frame
+  }
+
+  /// 직전 읽기부터 흐른 시간. 간격이 너무 길면 0이다.
+  private mutating func tick(at now: TimeInterval) -> TimeInterval {
+    defer { lastTick = now }
+    guard let last = lastTick, now - last > 0, now - last <= Self.maxGap else { return 0 }
+    return now - last
   }
 
   private mutating func stopClock() {

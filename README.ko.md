@@ -30,7 +30,7 @@ brew install --cask tehokang/tap/huddle-eye
 
 **GitHub Releases에서 내려받기**
 
-1. [Releases](https://github.com/tehokang/slack-huddle-eye/releases)에서 `HuddleEye-0.1.0.zip`을 내려받습니다.
+1. [Releases](https://github.com/tehokang/slack-huddle-eye/releases)에서 `HuddleEye-0.1.1.zip`을 내려받습니다.
 2. 압축을 풀고 `Huddle Eye.app`을 `/Applications`로 옮깁니다.
 
 ## 처음 실행
@@ -50,7 +50,7 @@ brew install --cask tehokang/tap/huddle-eye
 | --- | --- | --- |
 | 발언 제한 | 10초 ~ 60분 | 2분 |
 | 회의 목표 시간 | 끔, 또는 1 ~ 180분 | 15분 |
-| 짧은 소리 무시 | 끔, 0.3초, 0.5초, 1초 | 0.5초 |
+| 짧은 소리 무시 | 끔, 또는 0.1초~10초 | 0.5초 |
 | 목록 표시 | 전체, 말한 사람만, 지금 말하는 사람만 | 전체 |
 | 발언 비율 막대 | 켬 / 끔 | 켬 |
 | 초과 시 깜빡임 | 켬 / 끔 | 켬 |

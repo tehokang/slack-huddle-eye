@@ -30,7 +30,7 @@ brew install --cask tehokang/tap/huddle-eye
 
 **GitHub Releases**
 
-1. Download `HuddleEye-0.1.0.zip` from [Releases](https://github.com/tehokang/slack-huddle-eye/releases).
+1. Download `HuddleEye-0.1.1.zip` from [Releases](https://github.com/tehokang/slack-huddle-eye/releases).
 2. Unzip it and move `Huddle Eye.app` to `/Applications`.
 
 ## First run
@@ -50,7 +50,7 @@ Open **Settings…** (⌘,) from the menu bar icon. Changes apply at once.
 | --- | --- | --- |
 | Speaking limit | 10 s to 60 min | 2 min |
 | Meeting goal | Off, or 1 to 180 min | 15 min |
-| Ignore short sounds | Off, 0.3 s, 0.5 s, 1 s | 0.5 s |
+| Ignore short sounds | Off, or 0.1 s to 10 s | 0.5 s |
 | List | Everyone, only people who spoke, only the current speaker | Everyone |
 | Speaking share bars | On / Off | On |
 | Flash on overrun | On / Off | On |

@@ -32,9 +32,22 @@ struct SettingsView: View {
             Toggle("", isOn: goalEnabled).labelsHidden().toggleStyle(.switch).controlSize(.small)
           }
         }
-        Picker(Strings.text(.minSpeech), selection: $store.settings.minSpeech) {
-          ForEach(CoreSettings.minSpeechChoices, id: \.self) { value in
-            Text(minSpeechLabel(value)).tag(value)
+        LabeledContent(Strings.text(.minSpeech)) {
+          HStack(spacing: 4) {
+            if store.settings.minSpeech > 0 {
+              HStack(spacing: 2) {
+                TextField("", value: minSpeechSeconds, format: .number.precision(.fractionLength(0...1)))
+                  .labelsHidden()
+                  .multilineTextAlignment(.trailing)
+                  .frame(width: 44)
+                Stepper("", value: minSpeechSeconds, in: Self.minSpeechStep...CoreSettings.minSpeechRange.upperBound, step: Self.minSpeechStep)
+                  .labelsHidden()
+              }
+              Text(Strings.text(.secondsUnit))
+            } else {
+              Text(Strings.text(.off)).foregroundStyle(.secondary)
+            }
+            Toggle("", isOn: minSpeechEnabled).labelsHidden().toggleStyle(.switch).controlSize(.small)
           }
         }
       }
@@ -125,8 +138,24 @@ struct SettingsView: View {
     )
   }
 
-  private func minSpeechLabel(_ value: TimeInterval) -> String {
-    value == 0 ? Strings.text(.off) : Strings.text(.secondsValue, value.formatted(.number.precision(.fractionLength(0...1))))
+  private static let minSpeechStep: TimeInterval = 0.1
+
+  private var minSpeechEnabled: Binding<Bool> {
+    Binding(
+      get: { store.settings.minSpeech > 0 },
+      set: { store.settings.minSpeech = $0 ? CoreSettings().minSpeech : 0 }
+    )
+  }
+
+  /// 0.1초 단위로 맞추고, 켜져 있는 동안에는 0이 되지 않게 한다.
+  private var minSpeechSeconds: Binding<TimeInterval> {
+    Binding(
+      get: { store.settings.minSpeech },
+      set: {
+        let rounded = ($0 / Self.minSpeechStep).rounded() * Self.minSpeechStep
+        store.settings.minSpeech = min(max(rounded, Self.minSpeechStep), CoreSettings.minSpeechRange.upperBound)
+      }
+    )
   }
 
   private var launchAtLogin: Binding<Bool> {

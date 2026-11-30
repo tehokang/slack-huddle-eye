@@ -19,6 +19,7 @@ private func describe(_ snapshot: HuddleSnapshot) -> String {
   case .noPermission: return Strings.text(.probeNoPermission)
   case .noHuddle: return Strings.text(.probeNoHuddle)
   case .unreadable: return Strings.text(.probeUnreadable)
+  case .speakersHidden: return Strings.text(.probeSpeakersHidden)
   case let .active(participants, speakingIDs, frame):
     let names = participants.map { speakingIDs.contains($0.id) ? "●\($0.name)" : $0.name }
     let count = Strings.text(.probeActive, String(participants.count))

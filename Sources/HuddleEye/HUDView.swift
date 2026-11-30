@@ -25,18 +25,31 @@ struct HUDView: View {
     case .unreadable:
       Text(Strings.text(.unreadable)).font(.headline)
       Text(Strings.text(.unreadableHint)).font(.caption).foregroundStyle(.secondary)
-    case .active:
-      if let headline = model.headline {
-        row(headline, isHeadline: true)
-      } else {
-        Text(Strings.text(.noSpeechYet)).font(.headline).foregroundStyle(.secondary)
-      }
-      if !model.others.isEmpty {
+    case .speakersHidden:
+      Label(Strings.text(.speakersHidden), systemImage: "pause.circle").font(.caption).bold()
+      Text(Strings.text(.speakersHiddenHint)).font(.caption).foregroundStyle(.secondary)
+      if model.headline != nil {
         Divider()
-        ForEach(model.others, id: \.id) { row($0, isHeadline: false) }
+        speakerRows
       }
       Divider()
       meetingLine
+    case .active:
+      speakerRows
+      Divider()
+      meetingLine
+    }
+  }
+
+  @ViewBuilder private var speakerRows: some View {
+    if let headline = model.headline {
+      row(headline, isHeadline: true)
+    } else {
+      Text(Strings.text(.noSpeechYet)).font(.headline).foregroundStyle(.secondary)
+    }
+    if !model.others.isEmpty {
+      Divider()
+      ForEach(model.others, id: \.id) { row($0, isHeadline: false) }
     }
   }
 

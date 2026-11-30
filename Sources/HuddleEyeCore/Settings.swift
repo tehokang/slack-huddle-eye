@@ -13,7 +13,8 @@ public enum ListMode: String, CaseIterable, Equatable {
 public struct Settings: Equatable {
   public static let limitRange: ClosedRange<TimeInterval> = 10...3600
   public static let meetingGoalRange: ClosedRange<TimeInterval> = 60...10800
-  public static let minSpeechChoices: [TimeInterval] = [0, 0.3, 0.5, 1.0]
+  /// 0이면 끈다.
+  public static let minSpeechRange: ClosedRange<TimeInterval> = 0...10
 
   public var limit: TimeInterval = 120
   /// nil이면 목표 없이 경과 시간만 보여 준다.
@@ -33,7 +34,7 @@ public struct Settings: Equatable {
     var result = self
     if !Self.limitRange.contains(limit) { result.limit = defaults.limit }
     if let goal = meetingGoal, !Self.meetingGoalRange.contains(goal) { result.meetingGoal = defaults.meetingGoal }
-    if !Self.minSpeechChoices.contains(minSpeech) { result.minSpeech = defaults.minSpeech }
+    if !Self.minSpeechRange.contains(minSpeech) { result.minSpeech = defaults.minSpeech }
     return result
   }
 }

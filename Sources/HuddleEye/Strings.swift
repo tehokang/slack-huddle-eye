@@ -10,18 +10,18 @@ enum Strings {
     case editMenu, cut, copy, paste, selectAll, windowMenu, closeWindow
     // HUD
     case needPermission, permissionHint, openSystemSettings
-    case unreadable, unreadableHint, noSpeechYet, over, meeting
+    case unreadable, unreadableHint, speakersHidden, speakersHiddenHint, noSpeechYet, over, meeting
     // 요약
     case summaryTitle, summaryTotal
     // 설정 창
     case settingsTitle, sectionTime, limit, minutesUnit, secondsUnit, meetingGoal, off
-    case minSpeech, secondsValue
+    case minSpeech
     case sectionDisplay, listMode, listAll, listSpokenOnly, listCurrentOnly, showShare
     case hideFromCapture, hideFromCaptureHint
     case sectionAlerts, alertFlash, alertSound
     case sectionGeneral, launchAtLogin, launchUnavailable, launchNeedsApproval, launchFailed
     // --probe
-    case probeNoPermission, probeNoHuddle, probeUnreadable, probeActive
+    case probeNoPermission, probeNoHuddle, probeUnreadable, probeSpeakersHidden, probeActive
   }
 
   static func text(_ key: Key) -> String {
@@ -52,6 +52,9 @@ enum Strings {
     case .openSystemSettings: return ("설정 열기", "Open Settings")
     case .unreadable: return ("발언자를 읽지 못함", "Can't read speakers")
     case .unreadableHint: return ("Slack 화면 구조가 바뀌었을 수 있어요.", "Slack's layout may have changed.")
+    case .speakersHidden: return ("공유 화면을 크게 보는 중", "Viewing shared screen")
+    case .speakersHiddenHint:
+      return ("이 보기에는 발언자가 없어 발언 시간을 멈췄어요.", "Speakers aren't shown here, so talk time is paused.")
     case .noSpeechYet: return ("아직 발언 없음", "No one has spoken yet")
     case .over: return ("초과", "Over")
     case .meeting: return ("회의", "Meeting")
@@ -65,7 +68,6 @@ enum Strings {
     case .meetingGoal: return ("회의 목표 시간", "Meeting goal")
     case .off: return ("끔", "Off")
     case .minSpeech: return ("짧은 소리 무시", "Ignore short sounds")
-    case .secondsValue: return ("%@초", "%@ s")
     case .sectionDisplay: return ("표시", "Display")
     case .listMode: return ("목록 표시", "List shows")
     case .listAll: return ("전체", "Everyone")
@@ -88,6 +90,7 @@ enum Strings {
     case .probeNoPermission: return ("권한 없음", "no permission")
     case .probeNoHuddle: return ("허들 없음", "no huddle")
     case .probeUnreadable: return ("타일을 읽지 못함", "tiles unreadable")
+    case .probeSpeakersHidden: return ("공유 화면 크게 보기(타일 없음)", "expanded screen share (no tiles)")
     case .probeActive: return ("참가자 %@명", "%@ participants")
     }
   }

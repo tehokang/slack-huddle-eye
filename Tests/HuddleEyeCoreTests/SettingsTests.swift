@@ -23,7 +23,9 @@ final class SettingsTests: XCTestCase {
     XCTAssertEqual(s.sanitized(), s)
     s.limit = 3600
     s.meetingGoal = 60
-    s.minSpeech = 1
+    s.minSpeech = 10
+    XCTAssertEqual(s.sanitized(), s)
+    s.minSpeech = 0.4
     XCTAssertEqual(s.sanitized(), s)
     s.meetingGoal = nil
     XCTAssertEqual(s.sanitized().meetingGoal, nil)
@@ -33,7 +35,7 @@ final class SettingsTests: XCTestCase {
     var s = Settings()
     s.limit = 9
     s.meetingGoal = 59
-    s.minSpeech = 0.4
+    s.minSpeech = 10.1
     let fixed = s.sanitized()
     XCTAssertEqual(fixed.limit, 120)
     XCTAssertEqual(fixed.meetingGoal, 900)
@@ -46,6 +48,8 @@ final class SettingsTests: XCTestCase {
 
     s.limit = .nan
     s.meetingGoal = .infinity
+    s.minSpeech = .nan
+    XCTAssertEqual(s.sanitized().minSpeech, 0.5)
     XCTAssertEqual(s.sanitized().limit, 120)
     XCTAssertEqual(s.sanitized().meetingGoal, 900)
   }

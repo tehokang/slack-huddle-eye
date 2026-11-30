@@ -39,7 +39,11 @@ final class HuddleReader {
     guard let root = huddleRoot, let window = huddleWindow else { return .noHuddle }
 
     let tiles = readTiles(under: root)
-    guard !tiles.participants.isEmpty else { return .unreadable }
+    guard !tiles.participants.isEmpty else {
+      var budget = 500
+      let expandedShare = find(HuddleTileParser.expandedShareClass, in: root, depth: 0, budget: &budget)
+      return expandedShare == nil ? .unreadable : .speakersHidden(windowFrame: frame(of: window) ?? .zero)
+    }
     return .active(
       participants: tiles.participants,
       speakingIDs: tiles.speaking,

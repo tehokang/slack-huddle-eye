@@ -10,6 +10,9 @@ public enum HuddleTileParser {
   /// 말하는 동안 타일 아래 요소에 붙는 클래스.
   public static let activeSpeakerClass = "p-huddle_peer_tile__overlay--active_speaker"
 
+  /// 공유 화면을 크게 볼 때 그 화면을 감싸는 요소의 클래스. 이 보기에는 참가자 타일이 없다.
+  public static let expandedShareClass = "p-huddle_content_active_view__active_screenshare"
+
   /// 타일 설명의 언어별 틀(앞말, 뒷말). 한국어는 실측했고, 영어는 추정이라 실측이 필요하다.
   private static let profileTemplates: [(prefix: String, suffix: String)] = [
     ("", "의 프로필 보기"),
