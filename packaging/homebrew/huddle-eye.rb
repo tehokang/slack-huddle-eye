@@ -1,8 +1,8 @@
 # Homebrew cask for Huddle Eye. Copy to Casks/huddle-eye.rb in the tap repository
 # (tehokang/homebrew-tap) and fill in version and sha256 from scripts/release.sh output.
 cask "huddle-eye" do
-  version "0.1.0"
-  sha256 "8bb43679bbfbcca461416ce8d441bb0ea2ca94cab60405ba825090c06804c0da"
+  version "0.1.1"
+  sha256 "29c508fa280fa9b6c08f3b03bdbb83bb1097f6ef04262fcdc1364595a78eebbe"
 
   url "https://github.com/tehokang/slack-huddle-eye/releases/download/v#{version}/HuddleEye-#{version}.zip"
   name "Huddle Eye"
