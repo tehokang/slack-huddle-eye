@@ -9,7 +9,7 @@ cask "huddle-eye" do
   desc "Per-speaker talk timer overlay for Slack huddles"
   homepage "https://github.com/tehokang/slack-huddle-eye"
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "Huddle Eye.app"
 
