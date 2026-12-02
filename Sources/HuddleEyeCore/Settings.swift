@@ -24,6 +24,8 @@ public struct Settings: Equatable {
   public static let meetingGoalRange: ClosedRange<TimeInterval> = 60...10800
   /// 0이면 끈다.
   public static let minSpeechRange: ClosedRange<TimeInterval> = 0...10
+  /// HUD 글자와 창 크기에 곱하는 배율.
+  public static let textScaleRange: ClosedRange<Double> = 1...2.5
 
   public var limit: TimeInterval = 120
   /// nil이면 목표 없이 경과 시간만 보여 준다.
@@ -32,6 +34,7 @@ public struct Settings: Equatable {
   public var rejoinMode: RejoinMode = .resumeIfSoon
   public var listMode: ListMode = .all
   public var showShare = true
+  public var textScale: Double = 1
   public var alertFlash = true
   public var alertSound = false
   public var hideFromCapture = true
@@ -45,6 +48,7 @@ public struct Settings: Equatable {
     if !Self.limitRange.contains(limit) { result.limit = defaults.limit }
     if let goal = meetingGoal, !Self.meetingGoalRange.contains(goal) { result.meetingGoal = defaults.meetingGoal }
     if !Self.minSpeechRange.contains(minSpeech) { result.minSpeech = defaults.minSpeech }
+    if !Self.textScaleRange.contains(textScale) { result.textScale = defaults.textScale }
     return result
   }
 }

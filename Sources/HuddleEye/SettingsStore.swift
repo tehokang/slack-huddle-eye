@@ -11,6 +11,7 @@ final class SettingsStore: ObservableObject {
     static let rejoinMode = "rejoinMode"
     static let listMode = "listMode"
     static let showShare = "showShare"
+    static let textScale = "textScale"
     static let alertFlash = "alertFlash"
     static let alertSound = "alertSound"
     static let hideFromCapture = "hideFromCapture"
@@ -32,6 +33,7 @@ final class SettingsStore: ObservableObject {
     if let raw = defaults.string(forKey: Key.rejoinMode), let mode = RejoinMode(rawValue: raw) { loaded.rejoinMode = mode }
     if let raw = defaults.string(forKey: Key.listMode), let mode = ListMode(rawValue: raw) { loaded.listMode = mode }
     if let value = defaults.object(forKey: Key.showShare) as? Bool { loaded.showShare = value }
+    if let value = defaults.object(forKey: Key.textScale) as? Double { loaded.textScale = value }
     if let value = defaults.object(forKey: Key.alertFlash) as? Bool { loaded.alertFlash = value }
     if let value = defaults.object(forKey: Key.alertSound) as? Bool { loaded.alertSound = value }
     if let value = defaults.object(forKey: Key.hideFromCapture) as? Bool { loaded.hideFromCapture = value }
@@ -52,6 +54,7 @@ final class SettingsStore: ObservableObject {
     defaults.set(settings.rejoinMode.rawValue, forKey: Key.rejoinMode)
     defaults.set(settings.listMode.rawValue, forKey: Key.listMode)
     defaults.set(settings.showShare, forKey: Key.showShare)
+    defaults.set(settings.textScale, forKey: Key.textScale)
     defaults.set(settings.alertFlash, forKey: Key.alertFlash)
     defaults.set(settings.alertSound, forKey: Key.alertSound)
     defaults.set(settings.hideFromCapture, forKey: Key.hideFromCapture)

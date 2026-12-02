@@ -6,28 +6,34 @@ struct HUDView: View {
   @ObservedObject var model: HUDModel
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: 6 * scale) {
       content
     }
-    .padding(12)
-    .frame(width: 260, alignment: .leading)
+    .padding(12 * scale)
+    .frame(width: 260 * scale, alignment: .leading)
     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
   }
+
+  /// 설정의 글자 크기 배율. 글자와 함께 창 너비·여백도 같이 키운다.
+  private var scale: CGFloat { CGFloat(model.textScale) }
+  private var headlineFont: Font { .system(size: 13 * scale, weight: .bold) }
+  private var bodyFont: Font { .system(size: 13 * scale) }
+  private var captionFont: Font { .system(size: 10 * scale) }
 
   @ViewBuilder private var content: some View {
     switch model.status {
     case .idle:
       EmptyView()
     case .noPermission:
-      Text(Strings.text(.needPermission)).font(.headline)
-      Text(Strings.text(.permissionHint)).font(.caption).foregroundStyle(.secondary)
-      Button(Strings.text(.openSystemSettings)) { openAccessibilitySettings() }
+      Text(Strings.text(.needPermission)).font(headlineFont)
+      Text(Strings.text(.permissionHint)).font(captionFont).foregroundStyle(.secondary)
+      Button(Strings.text(.openSystemSettings)) { openAccessibilitySettings() }.font(bodyFont)
     case .unreadable:
-      Text(Strings.text(.unreadable)).font(.headline)
-      Text(Strings.text(.unreadableHint)).font(.caption).foregroundStyle(.secondary)
+      Text(Strings.text(.unreadable)).font(headlineFont)
+      Text(Strings.text(.unreadableHint)).font(captionFont).foregroundStyle(.secondary)
     case .speakersHidden:
-      Label(Strings.text(.speakersHidden), systemImage: "pause.circle").font(.caption).bold()
-      Text(Strings.text(.speakersHiddenHint)).font(.caption).foregroundStyle(.secondary)
+      Label(Strings.text(.speakersHidden), systemImage: "pause.circle").font(captionFont).bold()
+      Text(Strings.text(.speakersHiddenHint)).font(captionFont).foregroundStyle(.secondary)
       if model.headline != nil {
         Divider()
         speakerRows
@@ -45,7 +51,7 @@ struct HUDView: View {
     if let headline = model.headline {
       row(headline, isHeadline: true)
     } else {
-      Text(Strings.text(.noSpeechYet)).font(.headline).foregroundStyle(.secondary)
+      Text(Strings.text(.noSpeechYet)).font(headlineFont).foregroundStyle(.secondary)
     }
     if !model.others.isEmpty {
       Divider()
@@ -55,11 +61,11 @@ struct HUDView: View {
 
   private func row(_ speaker: SpeakerTime, isHeadline: Bool) -> some View {
     let state = LimitState.evaluate(seconds: speaker.seconds, limit: model.limit)
-    return VStack(alignment: .leading, spacing: 3) {
-      HStack(spacing: 6) {
+    return VStack(alignment: .leading, spacing: 3 * scale) {
+      HStack(spacing: 6 * scale) {
         Circle()
           .fill(speaker.isSpeaking ? Color.green : Color.clear)
-          .frame(width: 8, height: 8)
+          .frame(width: 8 * scale, height: 8 * scale)
         Text(speaker.name)
           .lineLimit(1)
           .truncationMode(.tail)
@@ -70,15 +76,16 @@ struct HUDView: View {
         )
         .monospacedDigit()
         if state == .over {
-          Text(Strings.text(.over)).font(.caption).bold()
+          Text(Strings.text(.over)).font(captionFont).bold()
         }
       }
       if model.showShare {
         ShareBar(share: speaker.share, color: color(for: state))
-          .padding(.leading, 14)
+          .frame(height: 3 * scale)
+          .padding(.leading, 14 * scale)
       }
     }
-    .font(isHeadline ? .headline : .body)
+    .font(isHeadline ? headlineFont : bodyFont)
     .foregroundStyle(color(for: state))
     .opacity(isHeadline && !speaker.isSpeaking ? 0.5 : 1)
     .background(FlashBackground(isFlashing: model.flashing.contains(speaker.id)))
@@ -96,7 +103,7 @@ struct HUDView: View {
       state = .normal
     }
     return Text(text)
-      .font(.caption)
+      .font(captionFont)
       .monospacedDigit()
       .foregroundStyle(state == .normal ? Color.secondary : color(for: state))
   }
@@ -130,7 +137,6 @@ private struct ShareBar: View {
           .frame(width: geometry.size.width * min(max(share, 0), 1))
       }
     }
-    .frame(height: 3)
   }
 }
 

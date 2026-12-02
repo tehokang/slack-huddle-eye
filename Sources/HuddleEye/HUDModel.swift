@@ -12,6 +12,7 @@ final class HUDModel: ObservableObject {
   @Published var meetingSeconds: TimeInterval = 0
   @Published var meetingGoal: TimeInterval?
   @Published var showShare = true
+  @Published var textScale: Double = 1
   /// 지금 깜빡이는 줄의 사람 ID.
   @Published private(set) var flashing: Set<String> = []
 
@@ -24,6 +25,7 @@ final class HUDModel: ObservableObject {
     meetingSeconds = tracker.meetingSeconds
     meetingGoal = settings.meetingGoal
     showShare = settings.showShare
+    textScale = settings.textScale
   }
 
   func flash(_ ids: Set<String>) {

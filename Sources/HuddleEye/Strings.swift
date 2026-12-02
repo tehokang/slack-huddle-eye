@@ -17,7 +17,7 @@ enum Strings {
     case settingsTitle, sectionTime, limit, minutesUnit, secondsUnit, meetingGoal, off
     case minSpeech
     case rejoinMode, rejoinResumeIfSoon, rejoinAlwaysReset, rejoinAlwaysResume, rejoinHint
-    case sectionDisplay, listMode, listAll, listSpokenOnly, listCurrentOnly, showShare
+    case sectionDisplay, listMode, listAll, listSpokenOnly, listCurrentOnly, showShare, textSize
     case hideFromCapture, hideFromCaptureHint
     case sectionAlerts, alertFlash, alertSound
     case sectionGeneral, launchAtLogin, launchUnavailable, launchNeedsApproval, launchFailed
@@ -81,6 +81,7 @@ enum Strings {
     case .listSpokenOnly: return ("말한 사람만", "Only people who spoke")
     case .listCurrentOnly: return ("지금 말하는 사람만", "Only the current speaker")
     case .showShare: return ("발언 비율 막대", "Speaking share bars")
+    case .textSize: return ("글자 크기", "Text size")
     case .hideFromCapture: return ("화면 공유에서 숨기기", "Hide from screen sharing")
     case .hideFromCaptureHint:
       return ("일부 화면 캡처 방식에서는 보일 수 있어요.", "Some capture methods may still show it.")

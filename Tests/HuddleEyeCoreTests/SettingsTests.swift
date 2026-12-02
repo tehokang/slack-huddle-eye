@@ -58,4 +58,21 @@ final class SettingsTests: XCTestCase {
     for mode in ListMode.allCases { XCTAssertEqual(ListMode(rawValue: mode.rawValue), mode) }
     XCTAssertNil(ListMode(rawValue: "unknown"))
   }
+
+  func testTextScaleDefaultsToOneAndKeepsValuesInRange() {
+    var s = Settings()
+    XCTAssertEqual(s.textScale, 1)
+    s.textScale = 1.8
+    XCTAssertEqual(s.sanitized().textScale, 1.8)
+    s.textScale = 2.5
+    XCTAssertEqual(s.sanitized().textScale, 2.5)
+  }
+
+  func testTextScaleOutOfRangeFallsBackToDefault() {
+    var s = Settings()
+    for bad in [0.5, 2.6, -1, Double.nan] {
+      s.textScale = bad
+      XCTAssertEqual(s.sanitized().textScale, 1)
+    }
+  }
 }

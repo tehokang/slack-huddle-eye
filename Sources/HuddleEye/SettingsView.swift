@@ -67,6 +67,16 @@ struct SettingsView: View {
           Text(Strings.text(.listCurrentOnly)).tag(ListMode.currentOnly)
         }
         Toggle(Strings.text(.showShare), isOn: $store.settings.showShare)
+        LabeledContent(Strings.text(.textSize)) {
+          HStack(spacing: 8) {
+            Slider(value: $store.settings.textScale, in: CoreSettings.textScaleRange, step: 0.1)
+              .labelsHidden()
+              .frame(width: 160)
+            Text("\(Int((store.settings.textScale * 100).rounded()))%")
+              .monospacedDigit()
+              .frame(width: 44, alignment: .trailing)
+          }
+        }
         VStack(alignment: .leading, spacing: 2) {
           Toggle(Strings.text(.hideFromCapture), isOn: $store.settings.hideFromCapture)
           Text(Strings.text(.hideFromCaptureHint)).font(.caption).foregroundStyle(.secondary)
