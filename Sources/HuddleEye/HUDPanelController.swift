@@ -1,4 +1,5 @@
 import AppKit
+import HuddleEyeCore
 import SwiftUI
 
 /// 테두리 없는 창도 버튼 클릭을 받게 한다.
@@ -73,6 +74,11 @@ final class HUDPanelController {
     panel.sharingType = hidden ? .none : .readOnly
   }
 
+  /// 사용자가 끌어다 둔 자리를 잊는다. 다음 update에서 기본 자리로 돌아간다.
+  func resetPosition() {
+    userMoved = false
+  }
+
   /// huddleFrame은 접근성 좌표(주 화면 왼쪽 위가 원점)다.
   func update(visible: Bool, huddleFrame: CGRect?) {
     guard visible else {
@@ -80,11 +86,15 @@ final class HUDPanelController {
       return
     }
     let size = hosting.fittingSize
-    let origin: CGPoint
+    var origin = CGPoint.zero
     if userMoved {
       // 줄 수가 바뀌어 높이가 달라져도 윗변이 제자리에 있게 한다.
       origin = CGPoint(x: panel.frame.minX, y: panel.frame.maxY - size.height)
-    } else {
+      // 화면 배치가 바뀌어 끌어다 둔 자리가 화면 밖이 되면 기본 자리로 돌아간다.
+      let screens = NSScreen.screens.map(\.frame)
+      if !HUDPlacement.isReachable(NSRect(origin: origin, size: size), screens: screens) { userMoved = false }
+    }
+    if !userMoved {
       origin = defaultOrigin(size: size, huddleFrame: huddleFrame)
     }
     placedOrigin = origin

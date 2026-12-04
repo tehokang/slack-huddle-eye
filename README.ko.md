@@ -28,9 +28,19 @@ macOS 13 이상이 필요합니다.
 brew install --cask tehokang/tap/huddle-eye
 ```
 
+**AI 에이전트에게 맡기기**
+
+Claude Code, Codex, Cursor 같은 코딩 에이전트에 아래 문장을 붙여 넣습니다.
+
+```text
+Install Huddle Eye on this Mac. Follow https://raw.githubusercontent.com/tehokang/slack-huddle-eye/main/docs/agent-install.md step by step, and tell me which steps I have to do myself.
+```
+
+안내서는 [docs/agent-install.md](docs/agent-install.md)입니다(영어). 에이전트가 설치와 실행까지 하고, 손쉬운 사용 권한은 직접 켜야 합니다.
+
 **GitHub Releases에서 내려받기**
 
-1. [Releases](https://github.com/tehokang/slack-huddle-eye/releases)에서 `HuddleEye-0.1.4.zip`을 내려받습니다.
+1. [Releases](https://github.com/tehokang/slack-huddle-eye/releases)에서 `HuddleEye-0.1.5.zip`을 내려받습니다.
 2. 압축을 풀고 `Huddle Eye.app`을 `/Applications`로 옮깁니다.
 
 ## 처음 실행
@@ -60,7 +70,7 @@ brew install --cask tehokang/tap/huddle-eye
 | 화면 공유에서 숨김 | 켬 / 끔 | 켬 |
 | 로그인 시 실행 | 켬 / 끔 | 끔 |
 
-메뉴의 다른 항목: **시간 초기화**, **요약 복사**, **종료**.
+메뉴의 다른 항목: **HUD 보이기**(HUD를 기본 자리로 다시 불러옵니다), **시간 초기화**, **요약 복사**, **종료**.
 
 ## 동작 원리
 
@@ -99,7 +109,8 @@ swift run -c release HuddleEye
 
 - 권한 없음: 손쉬운 사용에서 Huddle Eye를 허용한 뒤 다시 실행합니다.
 - 허들 중인데 타일을 읽지 못한다고 나옴: 슬랙 업데이트로 창 구조가 바뀌었을 수 있습니다. 슬랙 버전과 출력 내용을 적어 이슈로 알려 주세요.
-- HUD가 안 보임: 허들 창이 열려 있을 때만 나타납니다.
+- HUD가 안 보임: 허들 창이 열려 있을 때만 나타납니다. 허들 창이 열려 있는데도 안 보이면 메뉴 막대 아이콘에서 **HUD 보이기**를 누릅니다.
+- HUD 스크린샷이 안 찍힘: 설정에서 「화면 공유에서 숨기기」를 끄고 찍은 뒤 다시 켭니다.
 
 ## 한계
 

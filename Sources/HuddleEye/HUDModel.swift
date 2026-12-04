@@ -13,6 +13,8 @@ final class HUDModel: ObservableObject {
   @Published var meetingGoal: TimeInterval?
   @Published var showShare = true
   @Published var textScale: Double = 1
+  /// 허들이 없을 때 HUD를 불러내면 잠깐 안내를 보여 준다.
+  @Published var idleNotice = false
   /// 지금 깜빡이는 줄의 사람 ID.
   @Published private(set) var flashing: Set<String> = []
 

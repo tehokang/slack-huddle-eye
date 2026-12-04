@@ -28,9 +28,19 @@ Requires macOS 13 or later.
 brew install --cask tehokang/tap/huddle-eye
 ```
 
+**With an AI agent**
+
+Paste this into Claude Code, Codex, Cursor, or another coding agent:
+
+```text
+Install Huddle Eye on this Mac. Follow https://raw.githubusercontent.com/tehokang/slack-huddle-eye/main/docs/agent-install.md step by step, and tell me which steps I have to do myself.
+```
+
+The guide is [docs/agent-install.md](docs/agent-install.md). The agent installs and starts the app. You turn on the Accessibility permission yourself.
+
 **GitHub Releases**
 
-1. Download `HuddleEye-0.1.4.zip` from [Releases](https://github.com/tehokang/slack-huddle-eye/releases).
+1. Download `HuddleEye-0.1.5.zip` from [Releases](https://github.com/tehokang/slack-huddle-eye/releases).
 2. Unzip it and move `Huddle Eye.app` to `/Applications`.
 
 ## First run
@@ -60,7 +70,7 @@ Open **Settings…** (⌘,) from the menu bar icon. Changes apply at once.
 | Hide from screen sharing | On / Off | On |
 | Launch at login | On / Off | Off |
 
-Other menu items: **Reset times**, **Copy summary**, **Quit**.
+Other menu items: **Show HUD** (brings the HUD back to its default place), **Reset times**, **Copy summary**, **Quit**.
 
 ## How it works
 
@@ -99,7 +109,8 @@ Run the probe. It prints what the app reads from Slack for 15 seconds, without s
 
 - No permission: allow Huddle Eye under Accessibility, then try again.
 - Output says the tiles could not be read while a huddle is open: Slack probably changed its window structure in an update. Please open an issue with the Slack version and the probe output.
-- HUD is not shown: it appears only while a huddle window is open.
+- HUD is not shown: it appears only while a huddle window is open. If a huddle is open and you still cannot see it, choose **Show HUD** from the menu bar icon.
+- Screenshots of the HUD fail: turn off "Hide from screen sharing" in Settings, take the screenshot, then turn it on again.
 
 ## Limitations
 

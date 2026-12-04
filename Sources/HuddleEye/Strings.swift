@@ -6,10 +6,11 @@ enum Strings {
 
   enum Key: CaseIterable {
     // 메뉴
-    case resetTimes, copySummary, settingsMenu, quit
+    case bringHUD, resetTimes, copySummary, settingsMenu, quit
     case editMenu, cut, copy, paste, selectAll, windowMenu, closeWindow
     // HUD
     case needPermission, permissionHint, openSystemSettings
+    case noHuddleNow, noHuddleHint
     case unreadable, unreadableHint, speakersHidden, speakersHiddenHint, noSpeechYet, over, meeting
     // 요약
     case summaryTitle, summaryTotal
@@ -37,6 +38,10 @@ enum Strings {
 
   private static func entry(_ key: Key) -> (ko: String, en: String) {
     switch key {
+    case .bringHUD: return ("HUD 보이기", "Show HUD")
+    case .noHuddleNow: return ("지금은 허들이 없어요", "No huddle right now")
+    case .noHuddleHint:
+      return ("허들 창을 열면 그 위에 나타나요.", "It appears above the huddle window when you open one.")
     case .resetTimes: return ("시간 초기화", "Reset Times")
     case .copySummary: return ("요약 복사", "Copy Summary")
     case .settingsMenu: return ("설정…", "Settings…")

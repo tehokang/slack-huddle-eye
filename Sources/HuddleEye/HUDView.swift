@@ -23,7 +23,10 @@ struct HUDView: View {
   @ViewBuilder private var content: some View {
     switch model.status {
     case .idle:
-      EmptyView()
+      if model.idleNotice {
+        Text(Strings.text(.noHuddleNow)).font(headlineFont)
+        Text(Strings.text(.noHuddleHint)).font(captionFont).foregroundStyle(.secondary)
+      }
     case .noPermission:
       Text(Strings.text(.needPermission)).font(headlineFont)
       Text(Strings.text(.permissionHint)).font(captionFont).foregroundStyle(.secondary)

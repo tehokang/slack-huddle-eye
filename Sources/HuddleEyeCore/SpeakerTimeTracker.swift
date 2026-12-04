@@ -66,6 +66,8 @@ public struct SpeakerTimeTracker {
   private var seconds: [String: TimeInterval] = [:]
   private var names: [String: String] = [:]
   private var roster: [String] = []
+  /// 이름으로 처음 본 사람의 ID. 슬랙이 보기에 따라 사용자 ID를 주지 않아 이름이 ID를 대신할 때 같은 사람으로 잇는다.
+  private var idByName: [String: String] = [:]
   private var spokenOrder: [String] = []
   /// 발언으로 인정된 사람. 인정 전에는 pending에 보류 시간을 쌓는다.
   private var speaking: Set<String> = []
@@ -150,6 +152,7 @@ public struct SpeakerTimeTracker {
     seconds = [:]
     names = [:]
     roster = []
+    idByName = [:]
     spokenOrder = []
     speaking = []
     pending = [:]
@@ -166,11 +169,14 @@ public struct SpeakerTimeTracker {
     beginReading(frame: frame, at: now)
     status = .active
 
+    var canonical: [String: String] = [:]
     for participant in participants {
-      names[participant.id] = participant.name
-      if !roster.contains(participant.id) { roster.append(participant.id) }
+      let id = canonicalID(for: participant)
+      canonical[participant.id] = id
+      names[id] = participant.name
+      if !roster.contains(id) { roster.append(id) }
     }
-    let marked = speakingIDs.filter { names[$0] != nil }
+    let marked = Set(speakingIDs.compactMap { canonical[$0] })
 
     let delta = tick(at: now)
     meetingSeconds += delta
@@ -211,6 +217,17 @@ public struct SpeakerTimeTracker {
       headlineID = next
     }
     return newlyOver
+  }
+
+  /// 기록에 쓸 ID. 이번이나 예전 읽기 중 한쪽이 이름을 ID로 대신 쓴 경우에만 같은 이름을 같은 사람으로 본다.
+  /// 사용자 ID가 서로 다른 동명이인은 합치지 않는다.
+  private mutating func canonicalID(for participant: Participant) -> String {
+    guard let known = idByName[participant.name] else {
+      idByName[participant.name] = participant.id
+      return participant.id
+    }
+    let eitherIsNameFallback = participant.id == participant.name || known == participant.name
+    return eitherIsNameFallback ? known : participant.id
   }
 
   /// 허들 창을 읽은 읽기의 공통 처리. 끝난 허들 뒤의 첫 읽기면 설정에 따라 기록을 지우거나 잇는다.

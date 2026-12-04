@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
   /// 허들이 없을 때는 천천히 읽어 대기 중 부하를 줄인다.
   private static let idleInterval: TimeInterval = 2.0
   private static let alertSoundName = "Glass"
+  private static let idleNoticeDuration: TimeInterval = 3
 
   private let reader = HuddleReader()
   private let model = HUDModel()
@@ -75,7 +76,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
   private func render() {
     model.apply(tracker, settings: store.settings)
-    hud?.update(visible: tracker.status != .idle, huddleFrame: tracker.windowFrame)
+    updateHUD()
+  }
+
+  private func updateHUD() {
+    hud?.update(visible: tracker.status != .idle || model.idleNotice, huddleFrame: tracker.windowFrame)
   }
 
   private func alert(_ ids: Set<String>) {
@@ -90,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     tracker.rejoinMode = settings.rejoinMode
     hud?.setHiddenFromCapture(settings.hideFromCapture)
     model.apply(tracker, settings: settings)
-    hud?.update(visible: tracker.status != .idle, huddleFrame: tracker.windowFrame)
+    updateHUD()
   }
 
   // MARK: - 메뉴
@@ -109,6 +114,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
   /// 메뉴 막대 아이콘과 HUD 오른쪽 클릭이 같은 항목을 쓴다.
   private func makeActionMenu() -> NSMenu {
     let menu = NSMenu()
+    menu.addItem(withTitle: Strings.text(.bringHUD), action: #selector(bringHUD), keyEquivalent: "").target = self
+    menu.addItem(.separator())
     menu.addItem(withTitle: Strings.text(.resetTimes), action: #selector(resetTimes), keyEquivalent: "").target = self
     menu.addItem(withTitle: Strings.text(.copySummary), action: #selector(copySummary), keyEquivalent: "").target =
       self
@@ -148,6 +155,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
   func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
     if menuItem.action == #selector(copySummary) { return !tracker.rows.isEmpty }
     return true
+  }
+
+  /// HUD를 기본 자리(허들 창 위쪽 가운데)로 다시 불러온다. 허들이 없으면 그 사실을 잠깐 보여 준다.
+  @objc private func bringHUD() {
+    hud?.resetPosition()
+    if tracker.status == .idle {
+      model.idleNotice = true
+      DispatchQueue.main.asyncAfter(deadline: .now() + Self.idleNoticeDuration) { [weak self] in
+        self?.model.idleNotice = false
+        self?.render()
+      }
+    }
+    render()
+    // 방금 바꾼 내용이 그려진 뒤의 크기로 한 번 더 맞춘다.
+    DispatchQueue.main.async { [weak self] in self?.render() }
   }
 
   @objc private func resetTimes() {
