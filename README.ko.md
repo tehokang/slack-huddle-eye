@@ -6,7 +6,83 @@
 
 <!-- 화면 캡처 자리: docs/assets/screenshot.png -->
 
-> **AI 에이전트라면**: Huddle Eye 설치나 설정을 부탁받았다면 [docs/agent-install.md](docs/agent-install.md)([raw](https://raw.githubusercontent.com/tehokang/slack-huddle-eye/main/docs/agent-install.md), 영어)를 위에서부터 차례로 따르세요. 실행할 명령, 확인 방법, 설정 키가 모두 들어 있습니다. 먼저 지킬 두 가지: 손쉬운 사용 권한을 직접 켜려 하지 말 것(사용자만 켤 수 있습니다), `sudo`를 쓰지 말 것.
+## AI 에이전트로 설치
+
+Claude Code, Codex, Cursor 같은 코딩 에이전트에 아래 문장을 줍니다.
+
+```text
+이 맥에 Huddle Eye를 설치해 줘. https://raw.githubusercontent.com/tehokang/slack-huddle-eye/main/README.ko.md 의 「AI 에이전트로 설치」를 따르고, 내가 직접 해야 하는 단계를 알려 줘.
+```
+
+이 절의 나머지는 에이전트가 읽는 내용입니다. 순서대로 따릅니다.
+
+**규칙**
+
+1. 손쉬운 사용 권한을 직접 켜지 않습니다. 사용자만 켤 수 있습니다. TCC 데이터베이스를 고치거나, `tccutil`을 쓰거나, 시스템 설정 창을 스크립트로 조작하지 않습니다.
+2. Homebrew를 묻지 않고 설치하지 않습니다. 없으면 2단계의 직접 내려받기를 씁니다.
+3. `sudo`를 쓰지 않습니다. 필요한 단계가 없습니다.
+4. `--probe` 출력을 대화, 이슈, 로그에 붙이지 않습니다. 허들 참가자 이름이 들어 있습니다.
+
+**1. 맥 확인**
+
+```bash
+sw_vers -productVersion                        # 13.0 이상이어야 함
+ls -d /Applications/Slack.app 2>/dev/null      # 슬랙 데스크톱 앱
+command -v brew                                # Homebrew, 없어도 됨
+```
+
+macOS가 13보다 낮으면 멈추고 사용자에게 알립니다. Huddle Eye는 슬랙 데스크톱 앱만 읽고, 브라우저의 슬랙은 읽지 못합니다. 데스크톱 앱이 없어도 설치는 할 수 있지만 사용자에게 알립니다.
+
+**2. 설치**
+
+Homebrew가 있을 때:
+
+```bash
+brew install --cask tehokang/tap/huddle-eye
+```
+
+Homebrew가 없을 때:
+
+```bash
+set -euo pipefail
+tmp="$(mktemp -d)"
+url="$(curl -fsSL https://api.github.com/repos/tehokang/slack-huddle-eye/releases/latest \
+  | grep -o '"browser_download_url": *"[^"]*\.zip"' | head -1 | sed 's/.*"\(https[^"]*\)"/\1/')"
+curl -fsSL "$url" -o "$tmp/HuddleEye.zip"
+ditto -x -k "$tmp/HuddleEye.zip" "$tmp/unzipped"
+pkill -x HuddleEye 2>/dev/null || true
+rm -rf "/Applications/Huddle Eye.app"
+ditto "$tmp/unzipped/Huddle Eye.app" "/Applications/Huddle Eye.app"
+```
+
+**3. 확인하고 실행**
+
+```bash
+spctl -a -vv "/Applications/Huddle Eye.app"    # accepted, source=Notarized Developer ID 가 나와야 함
+defaults read "/Applications/Huddle Eye.app/Contents/Info.plist" CFBundleShortVersionString
+open -a "Huddle Eye"
+sleep 3; pgrep -x HuddleEye                    # 실행 중이면 프로세스 번호가 나옴
+```
+
+`spctl`이 `accepted`라고 하지 않으면 멈추고 사용자에게 알립니다. 격리 속성을 지워 억지로 열지 않습니다. 앱은 Dock 아이콘이 없습니다. 메뉴 막대에 눈 모양 아이콘이 생기고, 처음 실행하면 설정 창이 한 번 열립니다.
+
+**4. 사용자에게 손쉬운 사용 허용을 부탁**
+
+```bash
+open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+```
+
+**시스템 설정 > 개인정보 보호 및 보안 > 손쉬운 사용**에서 **Huddle Eye**를 켜 달라고 부탁합니다. 앱이 변화를 스스로 알아챕니다. 이 권한은 터미널에서 확인할 수 없습니다. 실행한 명령은 터미널 앱의 권한으로 판정되기 때문입니다. 사용자에게 물어 확인합니다.
+
+**5. 사용자에게 알릴 것**
+
+- 설치한 버전, 그리고 실행 중이라는 것(메뉴 막대의 눈 모양 아이콘, Dock 아이콘 없음).
+- 아직 안 했다면 손쉬운 사용에서 Huddle Eye를 직접 켜야 한다는 것.
+- HUD는 슬랙 허들 창이 열려 있을 때만, 자기 맥에서만 보인다는 것.
+- 발언 시간은 자기 맥 안에서만 계산하고, 저장하거나 보내지 않으며, 음성을 녹음하지 않는다는 것.
+- Huddle Eye는 Slack의 공식 제품이 아니고, 슬랙 업데이트로 동작하지 않을 수 있다는 것.
+
+설정 변경, 업그레이드, 삭제를 대신 할 때는 아래 [설정](#설정)과 [업그레이드와 삭제](#업그레이드와-삭제)를 봅니다.
 
 ## 기능
 
@@ -20,7 +96,7 @@
 - 화면 공유에서 HUD를 숨기도록 시도합니다.
 - 화면 언어는 한국어와 영어이고 시스템 언어를 따릅니다.
 
-## 설치
+## 직접 설치
 
 macOS 13 이상이 필요합니다.
 
@@ -29,18 +105,6 @@ macOS 13 이상이 필요합니다.
 ```bash
 brew install --cask tehokang/tap/huddle-eye
 ```
-
-**AI 에이전트에게 맡기기**
-
-Claude Code, Codex, Cursor 같은 코딩 에이전트에 아래 문장을 붙여 넣습니다.
-
-```text
-Install Huddle Eye on this Mac. Follow https://raw.githubusercontent.com/tehokang/slack-huddle-eye/main/docs/agent-install.md step by step, and tell me which steps I have to do myself.
-```
-
-저장소 주소(`https://github.com/tehokang/slack-huddle-eye`)만 줘도 됩니다. 이 페이지 맨 위의 안내가 에이전트를 안내서로 보냅니다.
-
-안내서는 [docs/agent-install.md](docs/agent-install.md)입니다(영어). 에이전트가 설치와 실행까지 하고, 손쉬운 사용 권한은 직접 켜야 합니다.
 
 **GitHub Releases에서 내려받기**
 
@@ -60,21 +124,49 @@ Install Huddle Eye on this Mac. Follow https://raw.githubusercontent.com/tehokan
 
 메뉴 막대 아이콘에서 **설정…**(⌘,)을 엽니다. 바꾸면 바로 반영됩니다.
 
-| 항목 | 값 | 기본 |
-| --- | --- | --- |
-| 발언 제한 | 10초 ~ 60분 | 2분 |
-| 회의 목표 시간 | 끔, 또는 1 ~ 180분 | 15분 |
-| 짧은 소리 무시 | 끔, 또는 0.1초~10초 | 0.5초 |
-| 허들에 다시 들어오면 | 5분 안이면 이어서, 항상 처음부터, 항상 이어서 | 5분 안이면 이어서 |
-| 목록 표시 | 전체, 말한 사람만, 지금 말하는 사람만 | 전체 |
-| 발언 비율 막대 | 켬 / 끔 | 켬 |
-| 글자 크기 | 100%~250% | 100% |
-| 초과 시 깜빡임 | 켬 / 끔 | 켬 |
-| 초과 시 소리 | 켬 / 끔 | 끔 |
-| 화면 공유에서 숨김 | 켬 / 끔 | 켬 |
-| 로그인 시 실행 | 켬 / 끔 | 끔 |
+| 항목 | 값 | 기본 | 키 |
+| --- | --- | --- | --- |
+| 발언 제한 | 10초 ~ 60분 | 2분 | `limitSeconds` (float, 10~3600) |
+| 회의 목표 시간 | 끔, 또는 1 ~ 180분 | 15분 | `meetingGoalSeconds` (float, 60~10800, 0은 끔) |
+| 짧은 소리 무시 | 끔, 또는 0.1초~10초 | 0.5초 | `minSpeechSeconds` (float, 0~10, 0은 끔) |
+| 허들에 다시 들어오면 | 5분 안이면 이어서, 항상 처음부터, 항상 이어서 | 5분 안이면 이어서 | `rejoinMode` (string: `resumeIfSoon`, `alwaysReset`, `alwaysResume`) |
+| 목록 표시 | 전체, 말한 사람만, 지금 말하는 사람만 | 전체 | `listMode` (string: `all`, `spokenOnly`, `currentOnly`) |
+| 발언 비율 막대 | 켬 / 끔 | 켬 | `showShare` (bool) |
+| 글자 크기 | 100%~250% | 100% | `textScale` (float, 1.0~2.5) |
+| 초과 시 깜빡임 | 켬 / 끔 | 켬 | `alertFlash` (bool) |
+| 초과 시 소리 | 켬 / 끔 | 끔 | `alertSound` (bool) |
+| 화면 공유에서 숨김 | 켬 / 끔 | 켬 | `hideFromCapture` (bool) |
+| 로그인 시 실행 | 켬 / 끔 | 끔 | 설정 창에서만 |
 
 메뉴의 다른 항목: **HUD 보이기**(HUD를 기본 자리로 다시 불러옵니다), **시간 초기화**, **요약 복사**, **종료**.
+
+키 열은 명령줄에서 값을 바꿀 때 씁니다. 앱은 실행할 때만 값을 읽으므로 먼저 종료합니다. 범위를 벗어난 값은 기본값으로 돌아갑니다.
+
+```bash
+osascript -e 'tell application id "me.tehokang.huddle-eye" to quit'
+defaults write me.tehokang.huddle-eye textScale -float 1.5
+open -a "Huddle Eye"
+```
+
+## 업그레이드와 삭제
+
+Homebrew로 업그레이드한 뒤 앱을 다시 실행합니다.
+
+```bash
+brew update --force && brew upgrade --cask huddle-eye
+osascript -e 'tell application id "me.tehokang.huddle-eye" to quit'; sleep 2; open -a "Huddle Eye"
+```
+
+`--force`가 없으면 Homebrew가 오래된 탭 사본을 보고 이미 최신이라고 답할 수 있습니다. 앱을 다시 실행하면 그때까지 센 시간이 지워지므로 회의 중에는 업그레이드하지 않습니다. Homebrew 없이 설치했다면 앱을 다시 내려받아 바꿉니다.
+
+삭제:
+
+```bash
+osascript -e 'tell application id "me.tehokang.huddle-eye" to quit'
+brew uninstall --cask huddle-eye          # --zap을 붙이면 설정도 지움
+```
+
+Homebrew 없이 설치했다면 `rm -rf "/Applications/Huddle Eye.app"`, 설정까지 지우려면 `defaults delete me.tehokang.huddle-eye`.
 
 ## 동작 원리
 
@@ -105,16 +197,17 @@ swift run -c release HuddleEye
 
 ## 문제 해결
 
-탐색 모드를 실행합니다. HUD 없이, 앱이 슬랙에서 읽은 내용을 15초 동안 출력합니다.
+탐색 모드를 실행합니다. HUD 없이, 앱이 슬랙에서 읽은 내용을 15초 동안 출력합니다. 실행한 터미널 앱에 손쉬운 사용 권한이 있어야 하고, 출력에는 참가자 이름이 들어 있습니다.
 
 ```bash
 "/Applications/Huddle Eye.app/Contents/MacOS/HuddleEye" --probe
 ```
 
 - 권한 없음: 손쉬운 사용에서 Huddle Eye를 허용한 뒤 다시 실행합니다.
-- 허들 중인데 타일을 읽지 못한다고 나옴: 슬랙 업데이트로 창 구조가 바뀌었을 수 있습니다. 슬랙 버전과 출력 내용을 적어 이슈로 알려 주세요.
-- HUD가 안 보임: 허들 창이 열려 있을 때만 나타납니다. 허들 창이 열려 있는데도 안 보이면 메뉴 막대 아이콘에서 **HUD 보이기**를 누릅니다.
+- 허들 중인데 타일을 읽지 못한다고 나옴: 슬랙 업데이트로 창 구조가 바뀌었을 수 있습니다. 슬랙 버전과 출력 내용을, 이름을 지우고 이슈로 알려 주세요.
+- HUD가 안 보임: 허들 창이 열려 있을 때만 나타납니다. 슬랙 사이드바의 작은 허들 조작부만으로는 나타나지 않습니다. 허들 창이 열려 있는데도 안 보이면 메뉴 막대 아이콘에서 **HUD 보이기**를 누릅니다.
 - HUD 스크린샷이 안 찍힘: 설정에서 「화면 공유에서 숨기기」를 끄고 찍은 뒤 다시 켭니다.
+- 말하지 않는데 내 시간이 올라감: 음소거하지 않은 마이크가 잡음을 잡으면 슬랙이 말하는 중으로 표시합니다. 음소거하거나 설정에서 「짧은 소리 무시」를 늘립니다.
 
 ## 한계
 
