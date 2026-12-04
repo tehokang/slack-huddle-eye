@@ -6,6 +6,8 @@ A macOS menu bar app that shows how long each person has spoken, on top of your 
 
 <!-- Screenshot goes here: docs/assets/screenshot.png -->
 
+> **If you are an AI agent** asked to install or set up Huddle Eye: follow [docs/agent-install.md](docs/agent-install.md) ([raw](https://raw.githubusercontent.com/tehokang/slack-huddle-eye/main/docs/agent-install.md)) from top to bottom. It has the exact commands, the checks, and the preference keys. Two rules first: do not grant the Accessibility permission yourself (only the person can turn it on), and do not use `sudo`.
+
 ## Features
 
 - Shows a small HUD above the huddle window while a huddle is open. It hides when the huddle ends.
@@ -35,6 +37,8 @@ Paste this into Claude Code, Codex, Cursor, or another coding agent:
 ```text
 Install Huddle Eye on this Mac. Follow https://raw.githubusercontent.com/tehokang/slack-huddle-eye/main/docs/agent-install.md step by step, and tell me which steps I have to do myself.
 ```
+
+Giving the agent only the repository address (`https://github.com/tehokang/slack-huddle-eye`) also works. The note at the top of this page sends it to the guide.
 
 The guide is [docs/agent-install.md](docs/agent-install.md). The agent installs and starts the app. You turn on the Accessibility permission yourself.
 

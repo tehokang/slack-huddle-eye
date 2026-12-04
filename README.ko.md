@@ -6,6 +6,8 @@
 
 <!-- 화면 캡처 자리: docs/assets/screenshot.png -->
 
+> **AI 에이전트라면**: Huddle Eye 설치나 설정을 부탁받았다면 [docs/agent-install.md](docs/agent-install.md)([raw](https://raw.githubusercontent.com/tehokang/slack-huddle-eye/main/docs/agent-install.md), 영어)를 위에서부터 차례로 따르세요. 실행할 명령, 확인 방법, 설정 키가 모두 들어 있습니다. 먼저 지킬 두 가지: 손쉬운 사용 권한을 직접 켜려 하지 말 것(사용자만 켤 수 있습니다), `sudo`를 쓰지 말 것.
+
 ## 기능
 
 - 허들이 열리면 허들 창 위에 작은 HUD를 띄웁니다. 허들이 끝나면 숨깁니다.
@@ -35,6 +37,8 @@ Claude Code, Codex, Cursor 같은 코딩 에이전트에 아래 문장을 붙여
 ```text
 Install Huddle Eye on this Mac. Follow https://raw.githubusercontent.com/tehokang/slack-huddle-eye/main/docs/agent-install.md step by step, and tell me which steps I have to do myself.
 ```
+
+저장소 주소(`https://github.com/tehokang/slack-huddle-eye`)만 줘도 됩니다. 이 페이지 맨 위의 안내가 에이전트를 안내서로 보냅니다.
 
 안내서는 [docs/agent-install.md](docs/agent-install.md)입니다(영어). 에이전트가 설치와 실행까지 하고, 손쉬운 사용 권한은 직접 켜야 합니다.
 
